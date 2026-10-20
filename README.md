@@ -124,6 +124,28 @@ npm run ng -- <command>
 - Curve point manipulation
 - Mathematical curve fitting
 
+Target Curve Points offers speaker presets derived from
+`AcoustiX`. The preset selector is only available for speaker
+channels. No subwoofer presets are included.
+Choose a preset and click **Load preset** to apply it immediately to the current
+correction channel's points, graph, and ADY data. Manual point edits still use **Save**.
+Shared subwoofer outputs use their shared correction curve. Speaker presets match
+their shape using the current HF rolloff setting.
+Midrange compensation and the estimated low-frequency
+rolloff apply on top of the preset independently. Reload a speaker preset after changing
+the global HF rolloff setting to match it again.
+
+All editable points use a 20 Hz lower limit and ±12 dB gain limits. Each speaker
+preset includes a description of its source shape in the TypeScript catalog;
+descriptions are not displayed in the UI. Selecting a preset does not apply it
+until **Load preset** is clicked.
+
+Presets fit anchor positions and gains, then remove redundant points individually
+or in groups, keeping up to 0.5 dB sampled deviation. Frequencies use whole Hz and
+gains are rounded to 0.1 dB. Speaker offsets for both HF rolloffs
+are generated from research files.
+Regenerate them with `node scripts/generate-target-curve-presets.cjs`
+
 The displayed target includes an estimated low-frequency rolloff, using the first
 measurement's FFT response to fit the cutoff candidates recovered from Android.
 Left/right speakers share the higher estimate; subwoofers use their own low-end
