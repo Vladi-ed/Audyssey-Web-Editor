@@ -190,7 +190,7 @@ For each release:
 ## 🤝 Contributing
 
 For a bug report, use the in-app feedback form or
-[GitHub Issues](https://github.com/Vladi-ed/Audyssey-Editor/issues). Include the
+[GitHub Issues](https://github.com/Vladi-ed/Audyssey-Web-Editor/issues). Include the
 app version, browser and OS versions, steps to reproduce, and expected versus
 actual behavior. If a sample ADY is needed, share a copy with personal details and
 device identifiers removed; avoid publishing your original calibration.
