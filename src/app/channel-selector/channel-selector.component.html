@@ -1,7 +1,8 @@
 <mat-radio-group
+    #channelGroup="matRadioGroup"
     class="channel-radio-group"
     [value]="selectedChannel()"
-    (change)="selectedChannel.set($event.value)"
+    (change)="requestChannel(channelGroup, $event.value)"
 >
     @for (channel of detectedChannels(); track (channel.enChannelType || $index)) {
         <mat-radio-button class="channel-radio-button" [value]="channel">

@@ -23,10 +23,10 @@ Available online at: **https://audyssey.pages.dev**
 1. Keep a backup of your original calibration. Choose **Import ADY File**, drop an
    `.ady` file onto the editor, or choose **Load Example** to explore the interface.
 2. Select a channel and edit its settings or target curve.
-3. When editing the target-point list, click **Save** to apply those points before
-   exporting, changing channels, loading another file, or dragging graph points.
-   List edits remain a local draft until Save; there is currently no confirmation
-   before replacing that draft.
+3. In the target-point list, click **Save** to apply your edits. If you change
+   curves, load another file, or move a graph point with a draft open, the editor
+   asks whether to discard it. Export asks whether to use the last applied
+   points and keep the draft open.
 4. Choose **Export** to save an `.ady` copy. Fix any highlighted invalid values
    first. Browsers with a supported save-file picker show a save dialog; other
    browsers download the file.
@@ -112,6 +112,10 @@ this does not reproduce Audyssey's native DSP or generate receiver filters.
 
 The editor reads ADY files and calculates graphs locally. Its API requests do not
 upload the complete ADY file or measurement samples.
+
+Automatic import statistics are disabled. The maintainer can re-enable them
+in a new build by setting `importStatsEnabled` to `true` in
+`src/app/app.component.ts`. Feedback and donation notifications are separate.
 
 The browser stores the theme, last acknowledged release version, and export
 counter in local storage. This is not automatic saving of the edited ADY document.

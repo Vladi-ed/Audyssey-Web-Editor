@@ -217,7 +217,7 @@
 
             @defer (on idle) {
                 <app-channel-selector
-                    (selectedChannelChange)="selectCorrectionChannel($event!)"
+                    (selectedChannelChange)="selectCorrectionChannel($event)"
                     [channelName]="correctionChannelName"
                     [detectedChannels]="correctionChannels"
                     [selectedChannel]="selectedChannel ?? selectedChannelRaw"
@@ -290,7 +290,7 @@
             <mat-card-header>
                 <mat-form-field appearance="outline" class="chart-channel-select">
                     <mat-select
-                        (selectionChange)="selectCorrectionChannel($event.value)"
+                        (selectionChange)="selectChartChannel($event)"
                         [matTooltip]="correctionCurveTooltip"
                         [value]="selectedChannel"
                         aria-label="Correction curve"

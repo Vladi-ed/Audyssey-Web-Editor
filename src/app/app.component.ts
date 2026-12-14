@@ -18,7 +18,7 @@ import { MatExpansionModule } from '@angular/material/expansion';
 import { MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { FormsModule } from '@angular/forms';
-import { MatSelect } from '@angular/material/select';
+import { MatSelect, MatSelectChange } from '@angular/material/select';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { ChannelSelectorComponent } from './channel-selector/channel-selector.component';
 import { ChannelInfoComponent } from './channel-info/channel-info.component';
@@ -40,6 +40,8 @@ import {
     isSubwoofer,
     resolveCorrectionChannel
 } from './helper-functions/correction-channel';
+
+const importStatsEnabled = false;
 
 @Component({
     selector: 'app-root',
@@ -239,10 +241,23 @@ export class AppComponent implements OnDestroy {
             ? 'Shared subwoofer curve unavailable: the primary subwoofer entry is missing. Output settings remain editable.' : '';
     }
 
-    selectCorrectionChannel(channel: DetectedChannel) {
-        if (this.isLoading) return;
-        if (this.selectedChannel !== channel) this.selectedChannelRaw = channel;
+    selectCorrectionChannel(channel: DetectedChannel): boolean {
+        if (this.isLoading) return false;
+        if (this.selectedChannel === channel) return true;
+        if (!this.confirmLeavingCurveDraft('Discard your unapplied target curve edits and switch channels?')) return false;
+        this.selectedChannelRaw = channel;
         this.updateChart();
+        return true;
+    }
+
+    selectChartChannel(event: MatSelectChange) {
+        if (!this.selectCorrectionChannel(event.value)) {
+            event.source.value = this.selectedChannel;
+        }
+    }
+
+    private confirmLeavingCurveDraft(message: string): boolean {
+        return !this.targetCurvePoints()?.showSaveBtn || window.confirm(message);
     }
 
     selectSubwooferOutput(channel: DetectedChannel) {
@@ -271,7 +286,7 @@ export class AppComponent implements OnDestroy {
                         const selectedChannel = this.selectedChannel;
                         const values = event.newPointId ? event.newPoints[event.newPointId]?.newValues : undefined;
                         const y = values?.['y'];
-                        if (this.isLoading || !selectedChannel || typeof y !== 'number') return;
+                        if (this.isLoading || !selectedChannel || typeof y !== 'number') return false;
                         const baseline = getBaseCurveValue(draggedPointX,
                             this.audysseyData.enTargetCurveType, selectedChannel.midrangeCompensation, this.selectedChannelCutoff);
                         const points = selectedChannel.customTargetCurvePoints.map(point => {
@@ -282,6 +297,7 @@ export class AppComponent implements OnDestroy {
                         // Highcharts redraws the moving handle and this preview together.
                         const preview = this.getTargetCurveData(prepareTargetCurvePointsForSave(points));
                         chart.series[2].setData(preview.line, false, false);
+                        return true;
                     },
                     drop: (event) => {
                         if (this.isLoading) return false;
@@ -434,8 +450,9 @@ export class AppComponent implements OnDestroy {
     async onUpload(files: FileList | null) {
         const file = files?.item(0);
         if (!file) return;
+        if (!this.confirmLeavingCurveDraft('Discard your unapplied target curve edits and open another file?')) return;
         const data = await this.fileLoader.loadFile(file);
-        if (!data) return;
+        if (!data || !importStatsEnabled) return;
 
         const channels = data.detectedChannels.map(channel => channel.commandId);
         const signature = JSON.stringify([data.targetModelName?.trim() ?? '', [...channels].sort()]);
@@ -625,6 +642,7 @@ export class AppComponent implements OnDestroy {
             this.snackBar.open('Fix invalid values before exporting.', 'Dismiss', { duration: 5000 });
             return;
         }
+        if (!this.confirmLeavingCurveDraft('Export the last applied target curve? Your unapplied edits will stay in the editor.')) return;
         this.isSaving = true;
         try {
             const saved = await exportFile(this.audysseyData, this.audysseyData.title, 'ady');
@@ -651,6 +669,7 @@ export class AppComponent implements OnDestroy {
     }
 
     loadExample() {
+        if (!this.confirmLeavingCurveDraft('Discard your unapplied target curve edits and open the example?')) return;
         return this.fileLoader.loadExample();
     }
 
