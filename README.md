@@ -20,7 +20,7 @@ Available online at: **https://audyssey.pages.dev**
 
 ## Using the editor
 
-1. Keep a backup of your original calibration. Choose **Import ADY File**, drop an
+1. Keep a backup of your original calibration. Choose **Import ADY**, drop an
    `.ady` file onto the editor, or choose **Load Example** to explore the interface.
 2. Select a channel and edit its settings or target curve.
 3. In the target-point list, click **Save** to apply your edits. If you change

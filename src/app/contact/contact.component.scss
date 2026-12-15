@@ -1,10 +1,10 @@
 @use '@angular/material' as mat;
 
 :host {
-    --contact-text: light-dark(#172431, #f1f5fb);
-    --contact-muted: light-dark(#485b6a, #b4c5d7);
-    --contact-accent: light-dark(#334bb0, #45d7ff);
-    --contact-line: light-dark(#dce3eb, #33485f);
+    --contact-text: light-dark(#14181f, #eef2f7);
+    --contact-muted: light-dark(#525b68, #8f9bae);
+    --contact-accent: light-dark(#2553c7, #58a6ff);
+    --contact-line: light-dark(#dde2e9, #29313d);
     @include mat.dialog-overrides((
         supporting-text-color: var(--contact-text),
     ));
@@ -27,10 +27,10 @@
 
 .contact-header h2 {
     margin: 0;
-    font-size: 24px;
+    font-size: 22px;
     font-weight: 650;
     line-height: 1.25;
-    letter-spacing: -0.4px;
+    letter-spacing: -0.02em;
 }
 
 .contact-content {
@@ -57,6 +57,12 @@ textarea {
     resize: vertical;
 }
 
+.message-length-error {
+    display: block;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
 .contact-footer {
     flex-shrink: 0;
     gap: 10px;
@@ -66,25 +72,23 @@ textarea {
 
 .flat-btn {
     min-width: 104px;
-    height: 42px;
+    height: 40px;
     padding: 0 20px;
     font: inherit;
     border-radius: 8px;
 }
 
 .flat-btn.send-button {
-    color: light-dark(#fff, #071827);
+    color: light-dark(#ffffff, #0b1118);
     border: 1px solid var(--contact-accent);
     background: var(--contact-accent);
     font-weight: 600;
 }
 
 .flat-btn.send-button:hover:not(:disabled) {
-    color: light-dark(#fff, #071827);
-    background: light-dark(#263b91, #7be4ff);
-    border-color: light-dark(#263b91, #7be4ff);
-    box-shadow: none;
-    transform: none;
+    color: light-dark(#ffffff, #0b1118);
+    background: light-dark(#1d43a6, #79b8ff);
+    border-color: light-dark(#1d43a6, #79b8ff);
 }
 
 .flat-btn.send-button:disabled {

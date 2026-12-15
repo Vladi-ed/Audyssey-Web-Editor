@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.0 — 2026-12-15
+
+- Redesign the light and dark UI with unified design tokens, an updated chart toolbar and legend, and a wider `2200px` workspace container. (`ec20119`, `5079a44`, `a47ec60`)
+- Add an empty-state drop zone with quick **Import .ady file** and **Load example** actions, plus empty-state notes across sidebar panels. (`ec20119`, `2360b55`, `b4ab22f`)
+- Improve mobile layout: edge-to-edge chart spacing, full-width channel selector, aligned iOS `theme-color` and safe-area insets, and an inset Highcharts menu button with `Reset zoom` offset. (`2360b55`, `a47ec60`, `a40838c`)
+- Confirm before discarding unapplied target curve edits when switching channels, opening another file or the example, or exporting. (`6dc3c87`)
+- Disable automatic import statistics by default (`importStatsEnabled = false`). (`6dc3c87`)
+- Show the Contact form message length counter only as an error when exceeding the 3,800-character limit. (`ca36c13`)
+
 ## 0.9.7 — 2026-11-12
 
 - Add an “All measurements AVG” chart-menu toggle to switch between the first measurement and the linear-amplitude average of compatible measurements, including the subwoofer overlay. Averaged series are marked “(avg)”. (`282dfbc`, `d7370c5`, `b8895f3`)
@@ -292,7 +301,7 @@
 - removed calculations from app.component.ts, (`2f9de6d`)
 - Update target curve points is working now (`fd5c586`)
 - added sonification to the graph (no setup yet), added web-worker for calculations, added exporting and sonification modules to the graph (not enabled), refactoring, small ui changes (`245bc5b`)
-- Added Export button, migrated to esbuild, added sonification to the graph (no setup yet), (`c368ad5`)
+- Added Export button, migrated to esbuild, added sonification to the graph (not enabled), (`c368ad5`)
 - disabled angular change detection on scroll and mouse move, updated angular material
 - angular update (`15bead1`)
 - moved initial graph option into a separated file, fixed subwoofer graph (made it switchable), fixed custom crossover values (`62cc6cc`)

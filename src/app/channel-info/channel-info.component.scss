@@ -1,7 +1,7 @@
 :host {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 12px;
 }
 
 .subwoofer-output-selector {
@@ -12,24 +12,27 @@
 
 mat-form-field {
     width: 100%;
-
-    :host-context(.dark-theme) & {
-        margin-bottom: 3px;
-    }
 }
 
 .setting-row {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 15px;
+    grid-template-columns: minmax(0, 1fr) 16px;
     align-items: center;
     gap: 8px;
 }
 
 .info-icon {
-    margin-left: 2px;
+    opacity: 0.72;
+    transition: opacity 160ms var(--ady-ease);
+
+    &:hover {
+        opacity: 1;
+    }
 }
 
 .channel-meta {
-    margin: -2px 0 0 16px;
-    font-size: 13px;
+    margin: -2px 0 0 4px;
+    color: light-dark(#3b4350, #b8c4d4);
+    font-size: var(--ady-text-sm);
+    font-variant-numeric: tabular-nums;
 }

@@ -14,14 +14,16 @@
         <textarea
             [(ngModel)]="message"
             [disabled]="isSubmitting"
-            [maxLength]="maxMessageLength"
+            [errorStateMatcher]="messageErrorStateMatcher"
             cdkFocusInitial
             matInput
             placeholder="Describe your question, feature idea, or bug…"
             required
             rows="5"
         ></textarea>
-        <mat-hint align="end">{{ message.length }} / {{ maxMessageLength }}</mat-hint>
+        @if (isMessageTooLong) {
+            <mat-error class="message-length-error">{{ message.length }} / {{ maxMessageLength }}</mat-error>
+        }
     </mat-form-field>
 
     <mat-form-field appearance="outline" subscriptSizing="dynamic">
@@ -51,7 +53,7 @@
     >Cancel</button>
     <button
         (click)="submit()"
-        [disabled]="isSubmitting || !message.trim()"
+        [disabled]="isSubmitting || !message.trim() || isMessageTooLong"
         class="flat-btn send-button"
         type="button"
     >{{ isSubmitting ? 'Sending…' : 'Send' }}</button>

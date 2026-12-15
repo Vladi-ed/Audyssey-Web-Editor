@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <meta name="color-scheme" content="light">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#dfe4ec">
     <title>ADY Web Editor – Audyssey MultEQ .ady File Editor</title>
     <link rel="canonical" href="https://audyssey.pages.dev/" />
     <meta content="ADY Web Editor" name="application-name">
@@ -32,10 +33,23 @@
 
     <meta name="keywords" content="Audyssey, MultEQ, MultEQ XT, MultEQ XT32, ADY, ady file editor, target curve, calibration, midrange compensation, frequency response, home theatre, AV receiver, Denon, Marantz">
     <base href="/">
-    <meta content="width=device-width, initial-scale=1" name="viewport">
+    <meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport">
     <link href="favicon.ico" rel="icon" type="image/x-icon">
-    <link href="https://fonts.gstatic.com" rel="preconnect">
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=block" rel="stylesheet">
+    <link href="https://fonts.googleapis.com" rel="preconnect">
+    <link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        try {
+            const isDark = localStorage.getItem('ady-editor.theme') === 'dark';
+            document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+            document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+            const themeMeta = document.querySelector('meta[name="theme-color"]');
+            if (themeMeta) themeMeta.setAttribute('content', isDark ? '#020916' : '#dfe4ec');
+        } catch {
+            document.documentElement.dataset.theme = 'light';
+        }
+    </script>
 
     <script type="application/ld+json">
         {
@@ -83,46 +97,81 @@
 </head>
 <body>
 <app-root>
-    <header>
-        <h1 style="margin: 0">ADY Web Editor</h1>
-        <div>
-            <span>Loading...</span>
-            <div class="progress-container">
-                <progress max="100" style="flex-grow: 1" value="5"></progress>
+    <div class="boot-shell">
+        <header class="boot-header">
+            <h1>ADY Web Editor</h1>
+            <div class="boot-progress">
+                <span>Loading workspace…</span>
+                <progress max="100" value="12"></progress>
             </div>
-        </div>
-        <div style="width: 200px"></div>
-    </header>
-    <h2 style="color: gray">
-        Edit your MultEQ .ady files online, analyze speaker frequency response, and customize target curves.
-    </h2>
+        </header>
+    </div>
     <style>
-        body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; background-color: gray}
-        header {
-            display: flex;
-            padding: 21px 24px;
-            margin: -2px 20px 20px;
-            align-items: center;
-            gap: 24px;
-            background: white;
-            border-radius: 0 0 4px 4px;
-            justify-content: space-between;
-            @media (max-width: 500px) {
-                flex-direction: column;
-                margin: 10px;
-            }
+        html[data-theme='dark'],
+        html[data-theme='dark'] body {
+            background-color: #020916;
+            color: #eef5ff;
         }
-        .progress-container {
+        html[data-theme='dark'] .boot-header {
+            background: rgba(10, 24, 46, 0.95);
+            border-color: rgba(112, 143, 184, 0.33);
+        }
+        html[data-theme='dark'] .boot-progress span {
+            color: #9baac1;
+        }
+        html {
+            background-color: #dfe4ec;
+        }
+        body {
+            margin: 0;
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background-color: #dfe4ec;
+            color: #14181f;
+        }
+        .boot-shell {
+            max-width: 2200px;
+            margin: 0 auto;
+            padding: 12px 16px;
+        }
+        .boot-header {
             display: flex;
-            width: 300px;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 14px 20px;
+            background: #ffffff;
+            border: 1px solid #dde2e9;
+            border-radius: 12px;
+        }
+        .boot-header h1 {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+        }
+        .boot-progress {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 13px;
+            color: #525b68;
+        }
+        .boot-progress progress {
+            width: 140px;
+            height: 6px;
+        }
+        @media (max-width: 680px) {
+            .boot-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
         }
     </style>
     <script>
         const loadingInterval = setInterval(() => {
-            if (document.body.querySelector('progress')) {
-                document.body.querySelector('progress').value += 1;
-            } else clearInterval(loadingInterval);
-
+            const bar = document.body.querySelector('progress');
+            if (bar) bar.value = Math.min(95, bar.value + 2);
+            else clearInterval(loadingInterval);
         }, 100);
     </script>
 </app-root>

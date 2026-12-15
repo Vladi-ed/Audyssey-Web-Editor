@@ -1,31 +1,63 @@
 <mat-card class="header-card">
     <mat-card-content class="header">
-        <div class="brand-block">
+        <div class="brand-row">
             <div class="title-row">
                 <h1>ADY Web Editor</h1>
                 <button
-                    class="version"
-                    type="button"
                     (click)="openWhatsNew()"
-                    matTooltip="What's new"
                     aria-label="What's new"
+                    class="version"
+                    matTooltip="What's new"
+                    type="button"
                 >v{{ appVersion }}</button>
+                @if (loadedFileName) {
+                    <span class="file-name" [matTooltip]="loadedFileName">{{ loadedFileName }}</span>
+                }
+            </div>
+
+            <div class="mobile-utilities">
+                <button
+                    (click)="openContact()"
+                    aria-label="Send feedback or report a bug"
+                    class="icon-btn square"
+                    matTooltip="Send feedback or report a bug"
+                    type="button"
+                >
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2Zm0 14H5.17L4 17.17V4h16v12Z"/>
+                    </svg>
+                </button>
+                <button
+                    (click)="toggleColorScheme()"
+                    [attr.aria-label]="darkThemeEnabled ? 'Switch to light theme' : 'Switch to dark theme'"
+                    [matTooltip]="darkThemeEnabled ? 'Switch to light theme' : 'Switch to dark theme'"
+                    class="icon-btn square"
+                    type="button"
+                >
+                    @if (darkThemeEnabled) {
+                        <svg viewBox="0 -960 960 960" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M565-395q35-35 35-85t-35-85q-35-35-85-35t-85 35q-35 35-35 85t35 85q35 35 85 35t85-35Zm-226.5 56.5Q280-397 280-480t58.5-141.5Q397-680 480-680t141.5 58.5Q680-563 680-480t-58.5 141.5Q563-280 480-280t-141.5-58.5ZM200-440H40v-80h160v80Zm720 0H760v-80h160v80ZM440-760v-160h80v160h-80Zm0 720v-160h80v160h-80ZM256-650l-101-97 57-59 96 100-52 56Zm492 496-97-101 53-55 101 97-57 59Zm-98-550 97-101 59 57-100 96-56-52ZM154-212l101-97 55 53-97 101-59-57Zm326-268Z"/>
+                        </svg>
+                    } @else {
+                        <svg viewBox="0 -960 960 960" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M481.15-140q-141.66 0-240.83-99.17-99.16-99.16-99.16-240.83 0-135.77 92.11-232.88 92.11-97.12 225.57-105.2 8.62 0 16.93.62 8.3.62 16.3 1.85-30.61 28.61-48.76 69.15-18.16 40.54-18.16 86.46 0 98.33 68.84 167.17Q562.82-424 661.15-424q46.54 0 86.77-18.15 40.23-18.16 68.46-48.77 1.23 8 1.85 16.31.61 8.3.61 16.92-7.69 133.46-104.8 225.57Q616.92-140 481.15-140Zm0-60q88 0 158-48.5t102-126.5q-20 5-40 8t-40 3q-123 0-209.5-86.5T365.15-660q0-20 3-40t8-40q-78 32-126.5 102t-48.5 158q0 116 82 198t198 82Zm-10-270Z"/>
+                        </svg>
+                    }
+                </button>
             </div>
         </div>
 
-        <div class="header-actions">
-
-            <label class="flat-btn primary-action" for="input-file-id" matRipple>
+        <div class="header-actions" [class.mobile-empty]="!audysseyData.detectedChannels.length">
+            <label class="flat-btn import-btn" for="input-file-id" matRipple>
                 <svg
-                    height="20"
-                    style="margin-right: 5px"
+                    height="18"
                     viewBox="0 96 960 960"
-                    width="20"
+                    width="18"
                     xmlns="http://www.w3.org/2000/svg"
                 >
                     <path d="M444 816h72V666l57 57 51-51-144-144-144 144 51 51 57-57v150ZM263.717 960Q234 960 213 938.85T192 888V264q0-29.7 21.15-50.85Q234.3 192 264 192h312l192 192v504q0 29.7-21.162 50.85Q725.676 960 695.96 960H263.717ZM528 432V264H264v624h432V432H528ZM264 264v189-189 624-624Z"/>
                 </svg>
-                Import ADY File
+                Import ADY
             </label>
             <input
                 #fileInput
@@ -37,95 +69,32 @@
                 type="file"
             />
 
-            @if (!audysseyData.targetModelName) {
-                <span class="or-label">or</span>
-                <button
-                    (click)="loadExample()"
-                    [disabled]="isLoading"
-                    class="flat-btn"
-                    matRipple
-                    type="button"
-                >Load Example</button>
-            }
-
-            @if (loadedFileName) {
-                <span class="file-name">{{ loadedFileName }}</span>
-            }
-
             <button
                 (click)="openContact()"
-                class="icon-link"
+                class="icon-btn desktop-only"
                 matTooltip="Send feedback or report a bug"
                 type="button"
             >
-                <svg viewBox="0 0 240.1 240.1" width="20" xmlns="http://www.w3.org/2000/svg">
-                    <linearGradient
-                        gradientTransform="matrix(1000 0 0 -1000 838161 660581)"
-                        gradientUnits="userSpaceOnUse"
-                        id="a"
-                        x1="-838"
-                        x2="-838"
-                        y1="660.6"
-                        y2="660.3"
-                    >
-                        <stop offset="0" stop-color="#424d58"/>
-                        <stop offset="1" stop-color="#272a2f"/>
-                    </linearGradient>
-                    <circle
-                        clip-rule="evenodd"
-                        cx="120.1"
-                        cy="120.1"
-                        fill="url(#a)"
-                        fill-rule="evenodd"
-                        r="120.1"
-                    />
-                    <path
-                        clip-rule="evenodd"
-                        d="M54.3 118.8c35-15.2 58.3-25.3 70-30.2 33.3-13.9 40.3-16.3 44.8-16.4 1 0 3.2.2 4.7 1.4 1.2 1 1.5 2.3 1.7 3.3s.4 3.1.2 4.7c-1.8 19-9.6 65.1-13.6 86.3-1.7 9-5 12-8.2 12.3-7 .6-12.3-4.6-19-9-10.6-6.9-16.5-11.2-26.8-18-11.9-7.8-4.2-12.1 2.6-19.1 1.8-1.8 32.5-29.8 33.1-32.3.1-.3.1-1.5-.6-2.1-.7-.6-1.7-.4-2.5-.2-1.1.2-17.9 11.4-50.6 33.5a22.5 22.5 0 0 1-13 4.8 86.6 86.6 0 0 1-18.7-4.4c-7.5-2.4-13.5-3.7-13-7.9.3-2.2 3.3-4.4 8.9-6.7z"
-                        fill="#FFF"
-                        fill-rule="evenodd"
-                    />
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2Zm0 14H5.17L4 17.17V4h16v12Z"/>
                 </svg>
-                <span style="color:#323842">Contact</span>
+                <span>Contact</span>
             </button>
-
-            <a
-                (click)="onDonateClick()"
-                class="icon-link"
-                style="display: none"
-                href="https://ko-fi.com/vladi_ed"
-                matTooltip="Support my work"
-                target="_blank"
-            >
-                <img alt="Buy Me a Coffee" src="assets/cup-border.webp"/>
-                <span style="color:#323842">Donate</span>
-            </a>
 
             <button
                 (click)="toggleColorScheme()"
                 [attr.aria-label]="darkThemeEnabled ? 'Switch to light theme' : 'Switch to dark theme'"
                 [matTooltip]="darkThemeEnabled ? 'Switch to light theme' : 'Switch to dark theme'"
-                class="theme-icon-btn"
+                class="icon-btn square desktop-only"
                 matRipple
                 type="button"
             >
                 @if (darkThemeEnabled) {
-                    <svg
-                        fill="currentColor"
-                        height="24px"
-                        viewBox="0 -960 960 960"
-                        width="24px"
-                        xmlns="http://www.w3.org/2000/svg"
-                    >
+                    <svg viewBox="0 -960 960 960" xmlns="http://www.w3.org/2000/svg">
                         <path d="M565-395q35-35 35-85t-35-85q-35-35-85-35t-85 35q-35 35-35 85t35 85q35 35 85 35t85-35Zm-226.5 56.5Q280-397 280-480t58.5-141.5Q397-680 480-680t141.5 58.5Q680-563 680-480t-58.5 141.5Q563-280 480-280t-141.5-58.5ZM200-440H40v-80h160v80Zm720 0H760v-80h160v80ZM440-760v-160h80v160h-80Zm0 720v-160h80v160h-80ZM256-650l-101-97 57-59 96 100-52 56Zm492 496-97-101 53-55 101 97-57 59Zm-98-550 97-101 59 57-100 96-56-52ZM154-212l101-97 55 53-97 101-59-57Zm326-268Z"/>
                     </svg>
                 } @else {
-                    <svg
-                        height="24px"
-                        viewBox="0 -960 960 960"
-                        width="24px"
-                        xmlns="http://www.w3.org/2000/svg"
-                    >
+                    <svg viewBox="0 -960 960 960" xmlns="http://www.w3.org/2000/svg">
                         <path d="M481.15-140q-141.66 0-240.83-99.17-99.16-99.16-99.16-240.83 0-135.77 92.11-232.88 92.11-97.12 225.57-105.2 8.62 0 16.93.62 8.3.62 16.3 1.85-30.61 28.61-48.76 69.15-18.16 40.54-18.16 86.46 0 98.33 68.84 167.17Q562.82-424 661.15-424q46.54 0 86.77-18.15 40.23-18.16 68.46-48.77 1.23 8 1.85 16.31.61 8.3.61 16.92-7.69 133.46-104.8 225.57Q616.92-140 481.15-140Zm0-60q88 0 158-48.5t102-126.5q-20 5-40 8t-40 3q-123 0-209.5-86.5T365.15-660q0-20 3-40t8-40q-78 32-126.5 102t-48.5 158q0 116 82 198t198 82Zm-10-270Z"/>
                     </svg>
                 }
@@ -133,26 +102,27 @@
 
             <button
                 (click)="exportFile()"
-                [disabled]="isLoading || isSaving || !audysseyData.detectedChannels.length || hasInvalidEdits()"
                 [class.mobile-hidden]="!audysseyData.detectedChannels.length"
+                [class.primary-action]="audysseyData.detectedChannels.length > 0"
+                [disabled]="isLoading || isSaving || !audysseyData.detectedChannels.length || hasInvalidEdits()"
                 class="flat-btn"
                 matRipple
                 matTooltip="Save to a new .ady file"
                 type="button"
             >
                 <svg
-                    height="20"
-                    style="margin-top: 2px; margin-right: 5px"
+                    height="18"
                     viewBox="0 96 960 960"
-                    width="20"
+                    width="18"
                     xmlns="http://www.w3.org/2000/svg"
                 >
                     <path d="M263.717 864Q234 864 213 842.85T192 792v-72h72v72h432v-72h72v72q0 29.7-21.162 50.85Q725.676 864 695.96 864H263.717ZM480 720 288 528l51-51 105 105V240h72v342l105-105 51 51-192 192Z"/>
                 </svg>
                 Export
             </button>
+
             @if (hasInvalidEdits()) {
-                <output>Fix invalid values before exporting.</output>
+                <output class="validation-status">Fix invalid values before exporting.</output>
             }
         </div>
     </mat-card-content>
@@ -163,7 +133,7 @@
 
 <main [attr.aria-busy]="isLoading" [attr.inert]="isLoading ? '' : null">
     <mat-accordion class="info-panels">
-        <mat-expansion-panel [expanded]="!isMobileLayout">
+        <mat-expansion-panel [expanded]="!isMobileLayout()">
             <mat-expansion-panel-header>
                 <mat-panel-title>
                     Basic info
@@ -171,9 +141,9 @@
             </mat-expansion-panel-header>
 
             @if (audysseyData.targetModelName) {
-                <div class="expansion-panel-first-line" style="margin-bottom: 14px">Device: {{ audysseyData.targetModelName }}</div>
-                <div class="expansion-panel-first-line">
-                    System: {{ audysseyData.enMultEQType | decodeEqType }}
+                <div class="panel-meta">
+                    <div>Device: <strong>{{ audysseyData.targetModelName }}</strong></div>
+                    <div>System: <strong>{{ audysseyData.enMultEQType | decodeEqType }}</strong></div>
                 </div>
             }
 
@@ -188,24 +158,20 @@
                     <mat-option [value]="2">HF Rolloff 2</mat-option>
                 </mat-select>
             </mat-form-field>
-            <!--
-            <mat-form-field appearance="outline" matTooltip="Receiver measurement-path delay used by Audyssey to separate electronic latency from sound travel time to the microphone. Measured in samples at 48 kHz; milliseconds = samples / 48.">
-                <mat-label>System Delay</mat-label>
-                <input matInput [(ngModel)]="audysseyData.systemDelay" disabled>
-            </mat-form-field>
-            -->
 
-            <mat-checkbox [(ngModel)]="audysseyData.dynamicEq" matTooltip="Maintains bass and treble when playback volume is reduced to compensate human hearing" style="padding-right: 16px">
-                Dynamic EQ
-            </mat-checkbox>
-            <mat-checkbox [(ngModel)]="audysseyData.dynamicVolume" matTooltip="Automatically adjusts the volume level of content to minimize differences between quiet and loud sounds">
-                Dynamic Volume
-            </mat-checkbox>
-            @if (audysseyData.lfcSupport) {
-                <mat-checkbox [(ngModel)]="audysseyData.lfc" matTooltip="Reduces the bass below 100 Hz that travels through walls while preserving bass balance in the listening area. Available only on supported receivers.">
-                    Audyssey LFC
+            <div class="panel-checkboxes">
+                <mat-checkbox [(ngModel)]="audysseyData.dynamicEq" matTooltip="Maintains bass and treble when playback volume is reduced to compensate human hearing">
+                    Dynamic EQ
                 </mat-checkbox>
-            }
+                <mat-checkbox [(ngModel)]="audysseyData.dynamicVolume" matTooltip="Automatically adjusts the volume level of content to minimize differences between quiet and loud sounds">
+                    Dynamic Volume
+                </mat-checkbox>
+                @if (audysseyData.lfcSupport) {
+                    <mat-checkbox [(ngModel)]="audysseyData.lfc" matTooltip="Reduces the bass below 100 Hz that travels through walls while preserving bass balance in the listening area. Available only on supported receivers.">
+                        Audyssey LFC
+                    </mat-checkbox>
+                }
+            </div>
         </mat-expansion-panel>
 
         <mat-expansion-panel>
@@ -215,13 +181,19 @@
                 </mat-panel-title>
             </mat-expansion-panel-header>
 
-            @defer (on idle) {
-                <app-channel-selector
-                    (selectedChannelChange)="selectCorrectionChannel($event)"
-                    [channelName]="correctionChannelName"
-                    [detectedChannels]="correctionChannels"
-                    [selectedChannel]="selectedChannel ?? selectedChannelRaw"
-                />
+            @if (isLoading) {
+                <p class="panel-note">Loading channels…</p>
+            } @else if (correctionChannels.length) {
+                @defer (on idle) {
+                    <app-channel-selector
+                        (selectedChannelChange)="selectCorrectionChannel($event)"
+                        [channelName]="correctionChannelName"
+                        [detectedChannels]="correctionChannels"
+                        [selectedChannel]="selectedChannel ?? selectedChannelRaw"
+                    />
+                }
+            } @else {
+                <p class="panel-note">Import an ADY file to select a channel.</p>
             }
 
             @if (selectedChannelRaw && !isSubwoofer(selectedChannelRaw)) {
@@ -229,23 +201,22 @@
                     Add subwoofer
                 </mat-checkbox>
             }
-
         </mat-expansion-panel>
 
         <mat-expansion-panel>
             <mat-expansion-panel-header>
-                <mat-panel-title style="white-space: nowrap">
+                <mat-panel-title class="panel-title-nowrap">
                     Channel info
                 </mat-panel-title>
-                <mat-panel-description>
+                <mat-panel-description class="panel-desc-end">
                     @if (!isLoading && selectedChannelRaw) {
-                        <span style="margin-left: 10px">({{ selectedOutputName }})</span>
+                        <span>{{ selectedOutputName }}</span>
                     }
                 </mat-panel-description>
             </mat-expansion-panel-header>
 
             @if (isLoading) {
-                <p>Loading channel settings…</p>
+                <p class="panel-note">Loading channel settings…</p>
             } @else if (selectedChannelRaw; as channel) {
                 <app-channel-info
                     [selectedChannel]="channel"
@@ -257,37 +228,43 @@
                     (subwooferOutputSelected)="selectSubwooferOutput($event)"
                 />
             } @else {
-                <p>Import an ADY file to view channel settings.</p>
+                <p class="panel-note">Import an ADY file to view channel settings.</p>
             }
         </mat-expansion-panel>
 
         <mat-expansion-panel>
             <mat-expansion-panel-header [matTooltip]="sharedSubwooferOutputs.length > 1 ? 'Shared curve: edits apply to ' + sharedSubwooferOutputNames + '.' : ''">
                 <mat-panel-title>
-                    Target Curve Points
+                    Target curve points
                 </mat-panel-title>
             </mat-expansion-panel-header>
 
             <ng-template matExpansionPanelContent>
-                <div matTooltip="Saving adds zero-gain endpoints at 20 Hz and 20 kHz, except when a point is within half an octave of that edge.">
-                    Frequency (Hz), Gain (dB)
-                </div>
-
                 @if (selectedChannel; as curve) {
+                    <p class="panel-note" matTooltip="Saving adds zero-gain endpoints at 20 Hz and 20 kHz, except when a point is within half an octave of that edge.">
+                        Frequency (Hz), gain (dB)
+                    </p>
+
                     @defer (on idle) {
                         <app-target-curve-points
                             (curvePointsChange)="curve.customTargetCurvePoints = $event; updateTargetCurve()"
                             [curvePoints]="curve.customTargetCurvePoints"
                         />
                     }
+                } @else {
+                    <p class="panel-note">Import an ADY file to edit target curve points.</p>
                 }
             </ng-template>
         </mat-expansion-panel>
     </mat-accordion>
 
-    <mat-card class="chart-card">
+    <mat-card
+        [class.is-drag-over]="isDragOver"
+        [class.is-empty]="!audysseyData.detectedChannels.length && !isLoading"
+        class="chart-card"
+    >
         @if (selectedChannel) {
-            <mat-card-header>
+            <div class="chart-toolbar">
                 <mat-form-field appearance="outline" class="chart-channel-select">
                     <mat-select
                         (selectionChange)="selectChartChannel($event)"
@@ -302,21 +279,72 @@
                         }
                     </mat-select>
                 </mat-form-field>
-            </mat-card-header>
+
+                <div class="chart-legend" aria-hidden="true">
+                    <span class="legend-item"><span class="legend-swatch measured"></span>Measured</span>
+                    <span class="legend-item"><span class="legend-swatch target"></span>Target</span>
+                    @if (subwooferOverlayEnabled && !isSubwoofer(selectedChannel)) {
+                        <span class="legend-item"><span class="legend-swatch subwoofer"></span>Subwoofer</span>
+                    }
+                </div>
+            </div>
         }
 
-        <mat-card-content>
+        <mat-card-content class="chart-content">
             @defer (on idle) {
                 <highcharts-chart
                     (chartInstance)="chartCallback($event)"
                     [options]="chartOptions"
                 />
             }
+
+            @if (!audysseyData.detectedChannels.length && !isLoading) {
+                <div class="empty-stage">
+                    <svg
+                        aria-hidden="true"
+                        class="empty-motif"
+                        fill="none"
+                        viewBox="0 0 112 44"
+                        xmlns="http://www.w3.org/2000/svg"
+                    >
+                        <path
+                            d="M2 34 C14 34, 18 12, 30 16 C40 19, 44 28, 56 20 C68 12, 74 26, 86 22 C96 19, 102 25, 110 30"
+                            opacity="0.35"
+                            stroke="currentColor"
+                            stroke-linecap="round"
+                            stroke-width="2"
+                        />
+                        <path
+                            d="M2 22 C24 22, 42 18, 66 20 C84 21, 96 25, 110 29"
+                            stroke="currentColor"
+                            stroke-linecap="round"
+                            stroke-width="2.2"
+                        />
+                        <circle cx="30" cy="20" fill="currentColor" r="3"/>
+                        <circle cx="66" cy="20" fill="currentColor" r="3"/>
+                        <circle cx="96" cy="25" fill="currentColor" r="3"/>
+                    </svg>
+                    <h2>Drop an .ady calibration file here</h2>
+                    <p>Inspect per-channel frequency response, adjust crossover and distance settings, and shape your target curve locally in the browser.</p>
+                    <div class="empty-actions">
+                        <label class="flat-btn primary-action" for="input-file-id" matRipple>
+                            Import .ady file
+                        </label>
+                        <button
+                            (click)="loadExample()"
+                            [disabled]="isLoading"
+                            class="flat-btn"
+                            matRipple
+                            type="button"
+                        >Load example</button>
+                    </div>
+                </div>
+            }
         </mat-card-content>
     </mat-card>
 </main>
 
-@if (isMobileLayout) {
+@if (isMobileLayout()) {
     <footer class="about-footer">
         <h2>Audyssey MultEQ .ady Calibration File Editor</h2>
         <p>
@@ -334,4 +362,3 @@
         </p>
     </footer>
 }
-

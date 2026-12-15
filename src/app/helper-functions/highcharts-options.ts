@@ -1,56 +1,71 @@
 import type { Options, Point, SeriesOptionsType } from 'highcharts';
 
 const tooltipHeaderFormat = '<div class="tooltip-header">{series.name}</div>';
+const chartFont = 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
 
 export const initOptions: Options = {
-  // Highcharts 13 defaults to adapting its palette to the system color scheme.
-  // The editor has a fixed light Material theme, so keep the chart aligned with it.
   palette: {
     colorScheme: 'light',
   },
   credits: {
-    style: { opacity: 0.5 },
+    style: { opacity: 0.45 },
   },
   responsive: {
     rules: [{
       chartOptions: {
+        chart: {
+          spacingLeft: 4,
+          spacingRight: 4,
+          spacingTop: 4,
+          spacingBottom: 6,
+          marginLeft: 4,
+          marginRight: 4,
+          marginTop: 4,
+        },
         subtitle: { text: '' },
+        xAxis: {
+          title: { margin: 4 },
+        },
         yAxis: {
           enabled: false,
           labels: { enabled: false },
           title: { text: '' }
         }
       },
-      condition: { maxWidth: 500 }
+      condition: { maxWidth: 640 }
     }]
   },
   chart: {
     animation: true,
     style: {
-      fontFamily: 'Roboto, Arial, sans-serif',
+      fontFamily: chartFont,
     },
     zooming: {
       type: 'x',
-      // key: 'ctrl',
+      resetButton: {
+        position: {
+          align: 'right',
+          verticalAlign: 'top',
+          x: -44,
+          y: 6,
+        },
+      },
     },
-    spacingTop: 15,
+    spacingTop: 18,
+    spacingRight: 16,
     panKey: 'shift',
     panning: {
       enabled: true,
     },
   },
-  // boost: {
-  //   // allowForce: true,
-  //   // pixelRatio: 1, // 2 makes that graph sharper but line width become 0.5
-  //   // seriesThreshold: 1,
-  //   // useGPUTranslations: true
-  // },
   exporting: {
     sourceWidth: 1920,
     buttons: {
       contextButton: {
         menuItems: ['viewFullscreen', 'downloadPNG', 'downloadSVG'],
-        symbolStroke: '#666666',
+        symbolStroke: '#525b68',
+        x: -6,
+        y: 6,
         theme: {
           fill: 'transparent',
           stroke: 'transparent',
@@ -60,56 +75,39 @@ export const initOptions: Options = {
     chartOptions: {
       title: {
         style: {
-          fontFamily: 'Roboto, Arial, sans-serif',
-          fontSize: '22px'
+          fontFamily: chartFont,
+          fontSize: '20px'
         }
       }
     }
   },
-  // sonification: {
-  //   duration: 9500,
-  //   defaultInstrumentOptions: {
-  //     instrument: 'sine',
-  //     mapping: {
-  //       volume: 'y',
-  //       noteDuration: {
-  //         mapTo: '-x',
-  //         mapFunction: 'logarithmic',
-  //       },
-  //       frequency: {
-  //         mapTo: 'x',
-  //         min: 0,
-  //         max: 23000
-  //       },
-  //     }
-  //   },
-  // },
   accessibility: { enabled: false },
   title: {
-    text: 'Measurements graph',
-    style: { color: '#333333', fontSize: '21px', fontWeight: '600' }
+    text: '',
+    style: { color: '#14181f', fontSize: '16px', fontWeight: '600' }
   },
   subtitle: {
     text: '',
-    style: { color: '#666666', fontSize: '12px' }
+    style: { color: '#525b68', fontSize: '13px' }
   },
   tooltip: {
-    showDelay: 200,
+    showDelay: 180,
     hideDelay: 0,
     backgroundColor: '#ffffff',
-    borderColor: '#999999',
-    borderRadius: 3,
-    style: { color: '#333333' },
+    borderColor: '#bcc5d3',
+    borderRadius: 8,
+    shadow: false,
+    style: { color: '#14181f', fontSize: '13px' },
     headerFormat: tooltipHeaderFormat,
     pointFormatter: function(this: Point) {
       const freqStr = this!.x > 1000
         ? `${(this!.x / 1000).toFixed(2)} kHz`
         : `${Math.round(this!.x)} Hz`;
       return `
-          <div style="padding-left: 4px">
-            <div>Frequency: &nbsp;<b>${freqStr}</b></div>
-            <div>Amplitude: <b>${this!.y! > 0 ? "+" : ""}${this!.y!.toFixed(1)} dB</b> <span style="color: ${this!.color}; font-size: 17px">●</span></div>
-          </div> `;
+          <div style="font-variant-numeric: tabular-nums; line-height: 1.5">
+            <div>Frequency: <b>${freqStr}</b></div>
+            <div>Amplitude: <b>${this!.y! > 0 ? "+" : ""}${this!.y!.toFixed(1)} dB</b> <span style="color: ${this!.color}; font-size: 14px">●</span></div>
+          </div>`;
     },
     useHTML: true,
   },
@@ -117,61 +115,70 @@ export const initOptions: Options = {
     min: 20,
     max: 20000,
     type: 'logarithmic',
-    title: { text: 'Frequency (Hz)', style: { color: '#666666' } },
-    lineColor: '#333333',
-    tickColor: '#333333',
-    gridLineColor: '#e6e6e6',
-    minorGridLineColor: '#f2f2f2',
-    labels: { style: { color: '#333333' } },
-    crosshair: true,
+    title: { text: 'Frequency (Hz)', style: { color: '#525b68', fontSize: '13px' } },
+    lineColor: '#bcc5d3',
+    tickColor: '#bcc5d3',
+    gridLineColor: '#e9edf2',
+    minorGridLineColor: '#f2f4f7',
+    labels: { style: { color: '#525b68', fontSize: '12px' } },
+    crosshair: { color: 'rgba(82, 91, 104, 0.35)', dashStyle: 'ShortDash' },
   },
   yAxis: {
     min: -20,
     max: 25,
-    title: { text: 'Amplitude (dB)', style: { color: '#666666' } },
-    gridLineColor: '#e6e6e6',
-    lineColor: '#333333',
-    labels: { style: { color: '#333333' } },
-    crosshair: true,
+    title: { text: 'Amplitude (dB)', style: { color: '#525b68', fontSize: '13px' } },
+    gridLineColor: '#e9edf2',
+    lineColor: '#bcc5d3',
+    labels: { style: { color: '#525b68', fontSize: '12px' } },
+    crosshair: { color: 'rgba(82, 91, 104, 0.35)', dashStyle: 'ShortDash' },
   },
   legend: { enabled: false },
-}
+};
 
 export const lightChartTheme: Options = {
   palette: { colorScheme: 'light' },
   chart: {
     backgroundColor: '#ffffff',
-    plotBackgroundColor: '#ffffff',
-    borderRadius: 10,
-    style: { fontFamily: 'Roboto, Arial, sans-serif' },
+    plotBackgroundColor: '#fafbfc',
+    plotBorderColor: '#e4e8ef',
+    plotBorderWidth: 1,
+    borderRadius: 8,
+    style: { fontFamily: chartFont },
   },
-  title: { style: { color: '#333333', fontSize: '21px', fontWeight: '600' } },
-  subtitle: { style: { color: '#666666', fontSize: '12px' } },
+  title: { style: { color: '#14181f', fontSize: '16px', fontWeight: '600' } },
+  subtitle: { style: { color: '#525b68', fontSize: '13px' } },
   tooltip: {
     backgroundColor: '#ffffff',
-    borderColor: '#999999',
-    borderRadius: 3,
-    style: { color: '#333333' },
+    borderColor: '#bcc5d3',
+    borderRadius: 8,
+    style: { color: '#14181f' },
   },
   xAxis: {
-    title: { style: { color: '#666666' } },
-    lineColor: '#333333',
-    tickColor: '#333333',
-    gridLineColor: '#e6e6e6',
-    minorGridLineColor: '#f2f2f2',
-    labels: { style: { color: '#333333' } },
+    title: { style: { color: '#525b68' } },
+    lineColor: '#bcc5d3',
+    tickColor: '#bcc5d3',
+    gridLineColor: '#e9edf2',
+    minorGridLineColor: '#f2f4f7',
+    labels: { style: { color: '#525b68' } },
   },
   yAxis: {
-    title: { style: { color: '#666666' } },
-    gridLineColor: '#e6e6e6',
-    lineColor: '#333333',
-    labels: { style: { color: '#333333' } },
+    title: { style: { color: '#525b68' } },
+    gridLineColor: '#e9edf2',
+    lineColor: '#bcc5d3',
+    labels: { style: { color: '#525b68' } },
   },
   exporting: {
     buttons: {
       contextButton: {
-        symbolStroke: '#666666',
-        theme: { fill: 'transparent', stroke: 'transparent' },
+        symbolStroke: '#525b68',
+        theme: {
+          fill: 'transparent',
+          stroke: 'transparent',
+          states: {
+            hover: { fill: 'rgba(20, 24, 31, 0.08)' },
+            select: { fill: 'rgba(20, 24, 31, 0.12)' },
+          },
+        },
       },
     },
   },
@@ -185,10 +192,10 @@ export const darkChartTheme: Options = {
     plotBorderColor: 'rgba(102, 142, 191, 0.22)',
     plotBorderWidth: 1,
     borderRadius: 12,
-    style: { fontFamily: 'Inter, Roboto, Arial, sans-serif' },
+    style: { fontFamily: chartFont },
   },
-  title: { style: { color: '#eef5ff', fontSize: '21px', fontWeight: '600' } },
-  subtitle: { style: { color: '#9baac1', fontSize: '12px' } },
+  title: { style: { color: '#eef5ff', fontSize: '16px', fontWeight: '600' } },
+  subtitle: { style: { color: '#9baac1', fontSize: '13px' } },
   tooltip: {
     backgroundColor: 'rgba(7, 20, 40, 0.96)',
     borderColor: '#41688f',
@@ -213,19 +220,25 @@ export const darkChartTheme: Options = {
     buttons: {
       contextButton: {
         symbolStroke: '#9baac1',
-        theme: { fill: 'transparent', stroke: 'transparent' },
+        theme: {
+          fill: 'transparent',
+          stroke: 'transparent',
+          states: {
+            hover: { fill: 'rgba(69, 215, 255, 0.14)' },
+            select: { fill: 'rgba(69, 215, 255, 0.22)' },
+          },
+        },
       },
     },
   },
 };
-
 
 export const seriesOptions: SeriesOptionsType[] = [
   {
     name: 'Selected Channel',
     data: [],
     type: 'line',
-    lineWidth: 1, // boost module renders only 1px lineWidth
+    lineWidth: 1.5,
     color: '#719f20',
     showInNavigator: true,
     dashStyle: 'Solid',
@@ -246,27 +259,21 @@ export const seriesOptions: SeriesOptionsType[] = [
       { value: 20, color: '#ff0000' },
       { color: '#c93737' },
     ],
-    // dataGrouping: {
-    //   // doesn't work well on logarithmic scale (and module import required)
-    //   // https://github.com/highcharts/highcharts/issues/20547
-    //   // enabled: true,
-    //   groupPixelWidth: 10
-    // },
   },
   {
     name: 'Subwoofer',
     data: [],
-    dashStyle: 'Dot',
-    lineWidth: 0.8,
+    dashStyle: 'ShortDash',
+    lineWidth: 1.2,
     type: 'spline',
-    color: 'black',
+    color: '#6b7280',
   },
   {
     name: 'Target curve',
     data: [],
     type: 'spline',
-    color: '#008000',
-    lineWidth: 2,
+    color: '#2553c7',
+    lineWidth: 1.5,
     marker: { enabled: false, states: { hover: { enabled: false } } },
     enableMouseTracking: false,
     dragDrop: { draggableX: false, draggableY: false },
@@ -276,14 +283,14 @@ export const seriesOptions: SeriesOptionsType[] = [
     data: [],
     type: 'scatter',
     linkedTo: ':previous',
-    color: '#008000',
+    color: '#2553c7',
     tooltip: { headerFormat: tooltipHeaderFormat },
     zIndex: 3,
     marker: {
       enabled: true,
-      lineWidth: 0,
-      lineColor: '#008000',
-      fillColor: '#008000',
+      lineWidth: 1.5,
+      lineColor: '#ffffff',
+      fillColor: '#2553c7',
       radius: 4,
       symbol: 'circle'
     },

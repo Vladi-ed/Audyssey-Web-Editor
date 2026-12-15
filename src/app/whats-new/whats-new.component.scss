@@ -1,10 +1,10 @@
 @use '@angular/material' as mat;
 
 :host {
-    --release-text: light-dark(#172431, #f1f5fb);
-    --release-muted: light-dark(#485b6a, #b4c5d7);
-    --release-accent: light-dark(#334bb0, #45d7ff);
-    --release-line: light-dark(#dce3eb, #33485f);
+    --release-text: light-dark(#14181f, #eef2f7);
+    --release-muted: light-dark(#525b68, #8f9bae);
+    --release-accent: light-dark(#2553c7, #58a6ff);
+    --release-line: light-dark(#dde2e9, #29313d);
     @include mat.dialog-overrides((
         supporting-text-color: var(--release-text),
     ));
@@ -29,14 +29,13 @@
 
 .release-header h2 {
     margin: 0;
-    font-size: 28px;
+    font-size: 24px;
     font-weight: 650;
     line-height: 1.25;
-    letter-spacing: -0.6px;
+    letter-spacing: -0.02em;
     text-wrap: balance;
 }
 
-// The title receives initial focus for screen readers, but is not a control.
 .release-header h2:focus {
     outline: none;
 }
@@ -54,7 +53,7 @@
     max-height: none;
     padding: 0 24px;
     overscroll-behavior: contain;
-    scrollbar-color: light-dark(#9aabba, #526a84) transparent;
+    scrollbar-color: light-dark(#bcc5d3, #3d4859) transparent;
     scrollbar-width: thin;
 }
 
@@ -84,27 +83,22 @@
     margin-top: 2px;
     color: var(--release-muted);
     font-size: 12px;
-    //line-height: 1.5;
+    font-variant-numeric: tabular-nums;
 }
 
 .release h3 {
     margin: 0;
     color: var(--release-muted);
-    font-size: 20px;
+    font-size: 18px;
     font-weight: 650;
     line-height: 1.5;
     font-variant-numeric: tabular-nums;
-    letter-spacing: -0.5px;
+    letter-spacing: -0.02em;
 }
 
 .version-prefix {
-    font-size: 14px;
-    //font-weight: 400;
+    font-size: 13px;
     margin-right: 2px;
-}
-
-.current-release .release-version {
-    //border-color: var(--release-accent);
 }
 
 .current-release h3 {
@@ -114,7 +108,6 @@
 .current-label {
     display: block;
     margin-top: 4px;
-    //color: var(--release-accent);
     font-size: 12px;
     font-weight: 600;
     line-height: 1.5;
@@ -123,8 +116,8 @@
 .release ul {
     margin: 0;
     padding-left: 18px;
-    font-size: 15px;
-    line-height: 1.5;
+    font-size: 14px;
+    line-height: 1.55;
     overflow-wrap: anywhere;
 }
 
@@ -149,7 +142,7 @@
 
 .flat-btn:focus-visible {
     outline: 2px solid var(--release-accent);
-    outline-offset: 3px;
+    outline-offset: 2px;
 }
 
 .announcement-header {
@@ -175,7 +168,7 @@
 
 .announcement-list {
     display: grid;
-    gap: 20px;
+    gap: 18px;
     margin: 4px 0 24px;
     padding: 0;
     list-style: none;
@@ -183,14 +176,14 @@
 
 .announcement-list li {
     display: grid;
-    grid-template-columns: 28px minmax(0, 1fr);
+    grid-template-columns: 26px minmax(0, 1fr);
     align-items: start;
-    gap: 16px;
+    gap: 14px;
 }
 
 .announcement-list svg {
-    width: 26px;
-    height: 26px;
+    width: 24px;
+    height: 24px;
     margin-top: 2px;
     fill: none;
     stroke: var(--release-accent);
@@ -201,37 +194,25 @@
 
 .announcement-list p {
     margin: 0;
-    font-size: 16px;
+    font-size: 15px;
     line-height: 1.6;
     overflow-wrap: anywhere;
 }
 
 .flat-btn.continue-button {
-    min-width: 176px;
-    height: 48px;
-    padding: 0 28px;
-    color: light-dark(#fff, #071827);
+    min-width: 168px;
+    height: 44px;
+    padding: 0 24px;
+    color: light-dark(#ffffff, #0b1118);
     border: 1px solid var(--release-accent);
     border-radius: 8px;
     background: var(--release-accent);
-    font-size: 16px;
-    font-weight: 650;
+    font-size: 15px;
+    font-weight: 600;
 }
 
 .flat-btn.continue-button:hover {
-    color: light-dark(#fff, #071827);
-    background: light-dark(#263b91, #7be4ff);
-    border-color: light-dark(#263b91, #7be4ff);
-    box-shadow: none;
-    transform: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .flat-btn {
-        transition: none;
-    }
-
-    .flat-btn:hover {
-        transform: none;
-    }
+    color: light-dark(#ffffff, #0b1118);
+    background: light-dark(#1d43a6, #79b8ff);
+    border-color: light-dark(#1d43a6, #79b8ff);
 }

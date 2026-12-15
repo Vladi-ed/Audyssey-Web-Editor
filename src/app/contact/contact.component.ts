@@ -1,8 +1,9 @@
 import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatCheckbox } from '@angular/material/checkbox';
+import { ErrorStateMatcher } from '@angular/material/core';
 import { MAT_DIALOG_DATA, MatDialogActions, MatDialogClose, MatDialogContent, MatDialogRef } from '@angular/material/dialog';
-import { MatFormField, MatHint, MatLabel } from '@angular/material/form-field';
+import { MatError, MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { MatRadioButton, MatRadioGroup } from '@angular/material/radio';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -24,8 +25,8 @@ type ContactType = 'question' | 'feature' | 'bug';
         MatDialogContent,
         MatDialogActions,
         MatDialogClose,
+        MatError,
         MatFormField,
-        MatHint,
         MatInput,
         MatLabel,
         MatRadioButton,
@@ -49,9 +50,20 @@ export class ContactComponent {
     sendStats = this.hasAdyData;
     isSubmitting = false;
 
+    get isMessageTooLong(): boolean {
+        return this.message.length > this.maxMessageLength;
+    }
+
+    readonly messageErrorStateMatcher: ErrorStateMatcher = {
+        isErrorState: (control) => Boolean(
+            this.isMessageTooLong
+            || (control && control.invalid && (control.dirty || control.touched))
+        ),
+    };
+
     async submit() {
         const trimmedMessage = this.message.trim();
-        if (!trimmedMessage || this.isSubmitting) return;
+        if (!trimmedMessage || this.isMessageTooLong || this.isSubmitting) return;
 
         this.isSubmitting = true;
         this.cdr.markForCheck();

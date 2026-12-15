@@ -10,6 +10,17 @@ export interface ReleaseHighlights {
 // Newest first. Dates match the version commits recorded in CHANGELOG.md.
 export const releaseHighlights: ReleaseHighlights[] = [
     {
+        version: '1.0.0',
+        date: '2026-12-15',
+        icons: ['settings', 'curve', 'upload', 'info'],
+        highlights: [
+            'Redesigned light and dark themes with a cleaner header, chart toolbar, and wider workspace layout.',
+            'Confirm before discarding unapplied target curve edits when switching channels, opening files, or exporting.',
+            'Added an empty-state drop zone with quick Import and Load example actions and improved mobile chart layout.',
+            'Disabled automatic import statistics and refined the Contact form validation.',
+        ],
+    },
+    {
         version: '0.9.7',
         date: '2026-11-12',
         icons: ['curve', 'info', 'settings', 'history'],

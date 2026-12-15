@@ -12,7 +12,7 @@ import { exportFile } from './helper-functions/export-file';
 import { calculateTargetCurve, getBaseCurveValue } from './helper-functions/calculate-target-curve';
 import { prepareTargetCurvePointsForSave } from './helper-functions/target-curve-boundaries';
 import { estimateTargetCutoffs } from './helper-functions/target-curve-cutoff';
-import { MatCard, MatCardContent, MatCardHeader } from '@angular/material/card';
+import { MatCard, MatCardContent } from '@angular/material/card';
 import { MatOption, MatRipple } from '@angular/material/core';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { MatFormField, MatLabel } from '@angular/material/form-field';
@@ -25,6 +25,8 @@ import { ChannelInfoComponent } from './channel-info/channel-info.component';
 import { TargetCurvePointsComponent } from './target-curve-points/target-curve-points.component';
 import { DOCUMENT } from '@angular/common';
 import { BreakpointObserver } from '@angular/cdk/layout';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { map } from 'rxjs';
 import { DecodeEqTypePipe } from './helper-functions/decode-eq-type.pipe';
 import { MAT_TOOLTIP_DEFAULT_OPTIONS, MatTooltip } from '@angular/material/tooltip';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -48,15 +50,21 @@ const importStatsEnabled = false;
     templateUrl: './app.component.html',
     styleUrl: './app.component.scss',
     host: {
+        '(dragenter)': 'onDragEnter($event)',
         '(dragover)': '$event.preventDefault()',
+        '(dragleave)': 'onDragLeave($event)',
         '(drop)': 'onDragDrop($event)',
     },
     providers: [{ provide: MAT_TOOLTIP_DEFAULT_OPTIONS, useValue: tooltipOptions }],
-    imports: [MatCard, MatCardContent, MatRipple, MatExpansionModule, MatFormField, MatLabel, MatInput, FormsModule, MatSelect, MatOption, MatCheckbox, ChannelSelectorComponent, ChannelInfoComponent, TargetCurvePointsComponent, MatCardHeader, HighchartsChartComponent, DecodeEqTypePipe, MatTooltip, ExportSupportComponent]
+    imports: [MatCard, MatCardContent, MatRipple, MatExpansionModule, MatFormField, MatLabel, MatInput, FormsModule, MatSelect, MatOption, MatCheckbox, ChannelSelectorComponent, ChannelInfoComponent, TargetCurvePointsComponent, HighchartsChartComponent, DecodeEqTypePipe, MatTooltip, ExportSupportComponent]
 })
 export class AppComponent implements OnDestroy {
     readonly appVersion = version;
-    readonly isMobileLayout = inject(BreakpointObserver).isMatched('(max-width: 680px)');
+    private breakpointObserver = inject(BreakpointObserver);
+    readonly isMobileLayout = toSignal(
+        this.breakpointObserver.observe('(max-width: 680px)').pipe(map(state => state.matches)),
+        { initialValue: this.breakpointObserver.isMatched('(max-width: 680px)') }
+    );
     private dialog = inject(MatDialog);
     private destroyRef = inject(DestroyRef);
     private whatsNewOpen = false;
@@ -71,10 +79,12 @@ export class AppComponent implements OnDestroy {
     private document = inject(DOCUMENT);
     private readonly themeStorageKey = 'ady-editor.theme';
     private readonly statsSentStorageKey = 'ady-editor.stats-sent';
+    private dragDepth = 0;
     darkThemeEnabled = false;
     subwooferOverlayEnabled = false;
     showSupportPrompt = false;
     isSaving = false;
+    isDragOver = false;
 
     constructor() {
         try {
@@ -86,8 +96,12 @@ export class AppComponent implements OnDestroy {
 
         afterNextRender(() => {
             const timer = setTimeout(() => {
-                const seenVersion = localStorage.getItem(this.whatsNewStorageKey);
-                if (seenVersion !== this.appVersion) void this.openWhatsNew(seenVersion, true);
+                try {
+                    const seenVersion = localStorage.getItem(this.whatsNewStorageKey);
+                    if (seenVersion !== this.appVersion) void this.openWhatsNew(seenVersion, true);
+                } catch {
+                    // Skip auto-opening release notes when storage is blocked.
+                }
             }, 1500);
             this.destroyRef.onDestroy(() => clearTimeout(timer));
         });
@@ -147,7 +161,11 @@ export class AppComponent implements OnDestroy {
 
     private acknowledgeWhatsNew() {
         this.whatsNewOpen = false;
-        localStorage.setItem(this.whatsNewStorageKey, this.appVersion);
+        try {
+            localStorage.setItem(this.whatsNewStorageKey, this.appVersion);
+        } catch {
+            // Ignore storage write failures in restricted browsing modes.
+        }
     }
 
     chartOptions: Highcharts.Options = { series: seriesOptions.map(series => ({ ...series })) };
@@ -162,7 +180,6 @@ export class AppComponent implements OnDestroy {
     private selectionToRestore: number[] = [];
     private fileLoader = new AdyFileLoader({
         accepted: (data, filename) => {
-            // Keep IDs while clearing old objects, including across overlapping loads.
             if (this.selectedChannelRaw) {
                 this.selectionToRestore = [this.selectedChannelRaw.enChannelType];
                 const selectedChannel = this.selectedChannel;
@@ -178,6 +195,7 @@ export class AppComponent implements OnDestroy {
             this.subwooferOverlayEnabled = false;
             this.updateChart();
             this.chartObj?.zoomOut();
+            setTimeout(() => this.chartObj?.reflow(), 0);
         },
         processed: measurements => {
             this.calculatedChannelsData = measurements;
@@ -203,7 +221,6 @@ export class AppComponent implements OnDestroy {
         return this.fileLoader.isLoading;
     }
 
-    // The correction owner can differ from the selected physical output.
     get selectedChannel(): DetectedChannel | undefined {
         return resolveCorrectionChannel(this.selectedChannelRaw, this.audysseyData.detectedChannels, this.audysseyData.subwooferMode);
     }
@@ -267,14 +284,8 @@ export class AppComponent implements OnDestroy {
         this.updateChart();
     }
 
-
     chartCallback: Highcharts.ChartCallbackFunction = (chart) => {
-        // Hide before Highcharts handles movement so its showDelay restarts.
-        // const hideTooltip = () => chart.tooltip?.hide(0);
-        // chart.container.addEventListener('mousemove', hideTooltip, true);
-        // chart.container.addEventListener('mousedown', hideTooltip, true);
         let draggedPointX: number;
-        // draggable point series
         chart.series[3].update({
             type: 'scatter',
             point: {
@@ -294,7 +305,6 @@ export class AppComponent implements OnDestroy {
                             return Math.abs(frequency - draggedPointX) < 0.01
                                 ? `{${frequency}, ${Math.max(-12, Math.min(12, y - baseline))}}` : point;
                         });
-                        // Highcharts redraws the moving handle and this preview together.
                         const preview = this.getTargetCurveData(prepareTargetCurvePointsForSave(points));
                         chart.series[2].setData(preview.line, false, false);
                         return true;
@@ -308,7 +318,6 @@ export class AppComponent implements OnDestroy {
                         const absY = newValues?.['y'] ?? event.target.y;
                         if (typeof x !== 'number' || typeof absY !== 'number') return false;
 
-                        // ADY stores offsets relative to the base curve, not absolute graph values.
                         const baseVal = getBaseCurveValue(
                             x,
                             this.audysseyData.enTargetCurveType,
@@ -317,8 +326,6 @@ export class AppComponent implements OnDestroy {
                         );
 
                         let newOffset = absY - baseVal;
-
-                        // Clamp the offset to be within -12 and 12
                         if (newOffset > 12) newOffset = 12;
                         if (newOffset < -12) newOffset = -12;
 
@@ -326,23 +333,14 @@ export class AppComponent implements OnDestroy {
                         selectedChannel.customTargetCurvePoints.forEach((point, i) => {
                             const coordinates = point.replace(/[{}]/g, '').split(',');
                             const pointFreq = Number.parseFloat(coordinates[0]);
-
-                            // Compare frequency with a small epsilon to handle floating point precision differences
-                            // e.g. "53.875591278076172" vs. 53.87559127807617
                             if (Math.abs(pointFreq - draggedPointX) < 0.01) {
-                                // We construct the string as {Freq, Offset}
-                                // Audyssey files expect the user points to be stored as offsets.
                                 newCurvePoints[i] = `{${x}, ${newOffset.toFixed(2)}}`;
                             } else newCurvePoints[i] = point;
                         });
 
                         selectedChannel.customTargetCurvePoints = prepareTargetCurvePointsForSave(newCurvePoints);
                         this.cdr.markForCheck();
-
-                        // Rebuild interpolation after Highcharts completes its default point drop.
                         setTimeout(() => this.updateTargetCurve(), 1);
-
-                        // Allow the default drop; explicit return satisfies noImplicitReturns.
                         return undefined;
                     }
                 }
@@ -353,7 +351,7 @@ export class AppComponent implements OnDestroy {
         this.configureChartControls();
         this.applyChartTheme();
         this.syncLoading();
-    }
+    };
 
     private configureChartControls() {
         const controls = [
@@ -390,55 +388,70 @@ export class AppComponent implements OnDestroy {
     toggleColorScheme() {
         this.darkThemeEnabled = !this.darkThemeEnabled;
         this.syncColorScheme();
-        localStorage.setItem(this.themeStorageKey, this.darkThemeEnabled ? 'dark' : 'light');
+        try {
+            localStorage.setItem(this.themeStorageKey, this.darkThemeEnabled ? 'dark' : 'light');
+        } catch {
+            // Ignore storage write failures in restricted browsing modes.
+        }
     }
 
     private syncColorScheme() {
-        this.document.documentElement.style.colorScheme = this.darkThemeEnabled ? 'dark' : 'light';
+        const scheme = this.darkThemeEnabled ? 'dark' : 'light';
+        this.document.documentElement.dataset['theme'] = scheme;
+        this.document.documentElement.style.colorScheme = scheme;
         this.document.body.classList.toggle('dark-theme', this.darkThemeEnabled);
+        this.document.querySelector('meta[name="theme-color"]')
+            ?.setAttribute('content', this.darkThemeEnabled ? '#020916' : '#dfe4ec');
         this.applyChartTheme();
+        if (this.selectedChannel) this.updateChart();
         this.cdr.markForCheck();
     }
 
     private applyChartTheme() {
-        const seriesThemes = [this.darkThemeEnabled ? {
-            color: '#45d7ff',
-            lineWidth: 2,
-            zones: [],
-        } : {
-            color: '#719f20',
-            lineWidth: 1,
-            zones: [
+        const targetColor = this.darkThemeEnabled ? '#a77bff' : '#2553c7';
+        const handleStroke = this.darkThemeEnabled ? '#f3edff' : '#ffffff';
+        const measuredZones = this.darkThemeEnabled
+            ? [
+                { value: -10, color: '#f5a65b' },
+                { value: 5, color: '#5ec962' },
+                { value: 10, color: '#f09c4d' },
+                { value: 20, color: '#ff5c5c' },
+                { color: '#e04848' }
+            ]
+            : [
                 { value: -10, color: '#f79d5c' },
                 { value: 5, color: '#719f20' },
                 { value: 10, color: '#d98f52' },
                 { value: 20, color: '#ff0000' },
-                { color: '#c93737' },
-            ],
-        }, {
-            color: this.darkThemeEnabled ? '#ffbd54' : '#000000',
-            lineWidth: this.darkThemeEnabled ? 1.5 : 0.8,
-        }, {
-            color: this.darkThemeEnabled ? '#fd0000' : '#008000',
-            lineWidth: this.darkThemeEnabled ? 2.4 : 2,
-        }, {
-            color: this.darkThemeEnabled ? '#9a5cff' : '#008000',
-            marker: this.darkThemeEnabled ? {
-                lineWidth: 1.5,
-                lineColor: '#f3edff',
-                fillColor: '#9a5cff',
-                radius: 4,
-                symbol: 'circle',
-            } : {
-                lineWidth: 0,
-                lineColor: '#008000',
-                fillColor: '#008000',
-                radius: 4,
-                symbol: 'circle',
+                { color: '#c93737' }
+            ];
+        const seriesThemes = [
+            {
+                color: this.darkThemeEnabled ? '#5ec962' : '#719f20',
+                lineWidth: this.darkThemeEnabled ? 1.6 : 1.5,
+                zoneAxis: 'y',
+                zones: measuredZones,
             },
-        }];
+            {
+                color: this.darkThemeEnabled ? '#ffbd54' : '#6b7280',
+                lineWidth: this.darkThemeEnabled ? 1.5 : 1.2,
+            },
+            {
+                color: targetColor,
+                lineWidth: this.darkThemeEnabled ? 1.7 : 1.5,
+            },
+            {
+                color: targetColor,
+                marker: {
+                    lineWidth: 1.4,
+                    lineColor: handleStroke,
+                    fillColor: targetColor,
+                    radius: 4,
+                    symbol: 'circle',
+                },
+            },
+        ];
 
-        // Keep the saved options themed too, so later data updates retain the colors.
         this.chartOptions.series = this.chartOptions.series?.map((series, index) => ({
             ...series,
             ...seriesThemes[index],
@@ -456,9 +469,13 @@ export class AppComponent implements OnDestroy {
 
         const channels = data.detectedChannels.map(channel => channel.commandId);
         const signature = JSON.stringify([data.targetModelName?.trim() ?? '', [...channels].sort()]);
-        const sentStats: string[] = JSON.parse(sessionStorage.getItem(this.statsSentStorageKey) ?? '[]');
-        if (sentStats.includes(signature)) return;
-        sessionStorage.setItem(this.statsSentStorageKey, JSON.stringify([...sentStats, signature]));
+        try {
+            const sentStats: string[] = JSON.parse(sessionStorage.getItem(this.statsSentStorageKey) ?? '[]');
+            if (sentStats.includes(signature)) return;
+            sessionStorage.setItem(this.statsSentStorageKey, JSON.stringify([...sentStats, signature]));
+        } catch {
+            // Proceed without deduplication when sessionStorage is unavailable.
+        }
 
         fetch('/stats.api', {
             method: 'POST',
@@ -485,7 +502,7 @@ export class AppComponent implements OnDestroy {
         const selectedChannel = this.selectedChannel;
 
         if (!selectedChannel) {
-            this.chartOptions.title = { text: 'Measurements graph' };
+            this.chartOptions.title = { text: '' };
             this.chartOptions.xAxis = {
                 min: 10,
                 max: 24000,
@@ -503,23 +520,29 @@ export class AppComponent implements OnDestroy {
         const XMin = 10, XMax = 24000;
         const xAxisBands: Highcharts.XAxisPlotBandsOptions[] = [];
         const selectedChannelName = this.correctionChannelName(selectedChannel);
+        const bandLabelColor = this.darkThemeEnabled ? '#9baac1' : '#525b68';
+        const disabledBandFill = this.darkThemeEnabled ? 'rgba(69, 215, 255, 0.08)' : 'rgba(37, 83, 199, 0.06)';
+        const crossoverBandFill = this.darkThemeEnabled ? 'rgba(155, 170, 193, 0.07)' : 'rgba(20, 24, 31, 0.05)';
 
-        this.chartOptions.title = { text: selectedChannelName };
+        // Channel title is shown in the chart toolbar above the plot.
+        this.chartOptions.title = { text: '' };
 
-        // Add frequency rolloff only if it's less then 20kHz
         if (selectedChannel.frequencyRangeRolloff && selectedChannel.frequencyRangeRolloff < 20000) {
             xAxisBands.push({
                 from: selectedChannel.frequencyRangeRolloff,
                 to: XMax,
-                color: 'rgba(68, 170, 213, 0.1)',
+                color: disabledBandFill,
                 label: {
                     text: 'Disabled',
-                    style: { color: '#606060' }
+                    align: 'right',
+                    textAlign: 'right',
+                    x: -6,
+                    y: 42,
+                    style: { color: bandLabelColor }
                 }
             });
         }
 
-        // Add speaker crossover when using a logarithmic scale
         const customCrossover = selectedChannel.customCrossover;
         const crossoverFrequency = customCrossover ? decodeCrossover(customCrossover) : this.selectedChannelCutoff;
         if (!this.isSubwoofer(selectedChannel) &&
@@ -527,14 +550,14 @@ export class AppComponent implements OnDestroy {
             customCrossover !== 'U' &&
             crossoverFrequency > 0 &&
             this.chartLogarithmicScale) {
-            if (!customCrossover) console.log(`Auto crossover (${selectedChannelName}): ${crossoverFrequency} Hz`);
             xAxisBands.push({
                 from: XMin,
                 to: crossoverFrequency,
-                color: 'rgba(160, 160, 160, 0.1)',
+                color: crossoverBandFill,
                 label: {
                     text: customCrossover ? 'Crossover' : 'Auto crossover',
-                    style: { color: '#606060' }
+                    y: 22,
+                    style: { color: bandLabelColor }
                 }
             });
         }
@@ -579,7 +602,7 @@ export class AppComponent implements OnDestroy {
         const subGraphData = this.calculatedChannelsData?.get(54) || this.calculatedChannelsData?.get(42);
         const useSubAverage = this.averageMeasurementsEnabled && (subGraphData?.measurementCount ?? 0) > 1;
         const subDataPoints = useSubAverage ? subGraphData?.average : subGraphData?.first;
-        const subwoofer = 1; // series number
+        const subwoofer = 1;
         const showOverlay = this.subwooferOverlayEnabled && !this.isSubwoofer(selectedChannel);
 
         this.chartOptions.series![subwoofer] = {
@@ -611,16 +634,15 @@ export class AppComponent implements OnDestroy {
         const selectedChannel = this.selectedChannel;
         if (!selectedChannel) return { type: 'spline', line: [], handles: [] };
 
-        // condition for Audyssey One modified files
         if (selectedChannel.customTargetCurvePoints && selectedChannel.customTargetCurvePoints.length > 1000) {
             return {
                 type: 'line',
                 line: selectedChannel.customTargetCurvePoints.map(point => {
                     const coordinates = point.replace(/[{}]/g, '').split(',');
-                    return [Number.parseFloat(coordinates[0]), Number.parseFloat(coordinates[1])]
+                    return [Number.parseFloat(coordinates[0]), Number.parseFloat(coordinates[1])];
                 }),
                 handles: [],
-            }
+            };
         }
         const points = calculateTargetCurve(
             this.audysseyData.enTargetCurveType,
@@ -654,10 +676,14 @@ export class AppComponent implements OnDestroy {
             this.isSaving = false;
         }
 
-        const key = 'ady-export-count';
-        const count = Number(localStorage.getItem(key)) + 1;
-        localStorage.setItem(key, String(count));
-        if (count % 2 == 0) this.showSupportPrompt = true;
+        try {
+            const key = 'ady-export-count';
+            const count = Number(localStorage.getItem(key)) + 1;
+            localStorage.setItem(key, String(count));
+            if (count % 2 == 0) this.showSupportPrompt = true;
+        } catch {
+            // Skip export counter when browser storage is unavailable.
+        }
     }
 
     dismissSupportPrompt() {
@@ -673,9 +699,23 @@ export class AppComponent implements OnDestroy {
         return this.fileLoader.loadExample();
     }
 
+    onDragEnter(event: DragEvent) {
+        event.preventDefault();
+        this.dragDepth++;
+        this.isDragOver = true;
+    }
+
+    onDragLeave(event: DragEvent) {
+        event.preventDefault();
+        this.dragDepth = Math.max(0, this.dragDepth - 1);
+        if (this.dragDepth === 0) this.isDragOver = false;
+    }
+
     onDragDrop(event: DragEvent) {
         event.preventDefault();
         event.stopPropagation();
+        this.dragDepth = 0;
+        this.isDragOver = false;
         return this.onUpload(event.dataTransfer?.files ?? null);
     }
 }
