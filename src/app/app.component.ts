@@ -180,6 +180,7 @@ export class AppComponent implements OnDestroy {
     private selectionToRestore: number[] = [];
     private fileLoader = new AdyFileLoader({
         accepted: (data, filename) => {
+            // Keep IDs while clearing old objects, including across overlapping loads.
             if (this.selectedChannelRaw) {
                 this.selectionToRestore = [this.selectedChannelRaw.enChannelType];
                 const selectedChannel = this.selectedChannel;

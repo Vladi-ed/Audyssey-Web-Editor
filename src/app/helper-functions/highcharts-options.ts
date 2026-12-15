@@ -238,7 +238,7 @@ export const seriesOptions: SeriesOptionsType[] = [
     name: 'Selected Channel',
     data: [],
     type: 'line',
-    lineWidth: 1.5,
+    lineWidth: 1, // boost module renders only 1px lineWidth
     color: '#719f20',
     showInNavigator: true,
     dashStyle: 'Solid',
@@ -259,6 +259,12 @@ export const seriesOptions: SeriesOptionsType[] = [
       { value: 20, color: '#ff0000' },
       { color: '#c93737' },
     ],
+    // dataGrouping: {
+    //   // doesn't work well on logarithmic scale (and module import required)
+    //   // https://github.com/highcharts/highcharts/issues/20547
+    //   // enabled: true,
+    //   groupPixelWidth: 10
+    // },
   },
   {
     name: 'Subwoofer',

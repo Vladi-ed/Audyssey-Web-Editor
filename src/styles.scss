@@ -331,7 +331,9 @@ input[type='number'],
 }
 
 .mat-expansion-panel-header {
-    min-height: 48px;
+    --mat-expansion-header-collapsed-state-height: 48px;
+    --mat-expansion-header-expanded-state-height: 54px;
+
     padding: 0 18px;
     border-bottom: 1px solid transparent;
     transition: background-color 160ms var(--ady-ease), border-color 160ms var(--ady-ease);
@@ -342,9 +344,7 @@ input[type='number'],
 }
 
 .mat-expansion-panel-header.mat-expanded {
-    min-height: 48px;
-    height: 48px;
-    margin-bottom: 14px;
+    //margin-bottom: 16px;
     border-bottom-color: var(--ady-border);
     background-color: var(--ady-surface-subtle) !important;
 }
@@ -366,7 +366,7 @@ input[type='number'],
 }
 
 .mat-expansion-panel-body {
-    padding: 0 14px 16px !important;
+    padding: 12px 14px !important;
 }
 
 .mat-mdc-form-field {
