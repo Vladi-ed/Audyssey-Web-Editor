@@ -204,7 +204,7 @@ main {
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 10px 18px;
+    padding: 8px 16px;
     border-bottom: 1px solid var(--ady-border);
     background-color: var(--ady-surface-subtle);
 }
@@ -333,6 +333,11 @@ highcharts-chart {
     margin-top: 6px;
 }
 
+highcharts-chart {
+    height: 470px;
+    min-height: 260px;
+}
+
 @media (max-width: 960px) {
     main {
         grid-template-columns: 280px minmax(0, 1fr);
@@ -344,6 +349,14 @@ highcharts-chart {
     }
 }
 
+
+@media (min-width: 961px) {
+    .header-card {
+        border-top-right-radius: 0 !important;
+        border-top-left-radius: 0 !important;
+    }
+}
+
 @media (max-height: 500px) and (orientation: landscape) {
     :host {
         padding: 8px max(8px, env(safe-area-inset-right)) 20px max(8px, env(safe-area-inset-left));
@@ -351,6 +364,11 @@ highcharts-chart {
 
     .chart-card.is-empty highcharts-chart {
         height: 260px;
+    }
+
+    highcharts-chart {
+        height: 58vh;
+        min-height: 260px;
     }
 }
 
@@ -409,7 +427,7 @@ highcharts-chart {
     }
 
     .chart-toolbar {
-        padding: 8px 12px;
+        padding: 8px;
     }
 
     .chart-channel-select {
@@ -422,7 +440,8 @@ highcharts-chart {
 
     highcharts-chart {
         height: 58vh;
-        min-height: 380px;
+        min-height: 260px;
+        max-height: 80vw;
     }
 
     .chart-card.is-empty highcharts-chart {

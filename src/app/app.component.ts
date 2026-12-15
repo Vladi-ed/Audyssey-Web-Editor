@@ -507,12 +507,12 @@ export class AppComponent implements OnDestroy {
 
     updateChart() {
         const selectedChannel = this.selectedChannel;
+        const XMin = 11, XMax = 24000;
 
         if (!selectedChannel) {
-            // this.chartOptions.title = { text: '' };
             this.chartOptions.xAxis = {
-                min: 10,
-                max: 24000,
+                min: XMin,
+                max: XMax,
                 type: this.chartLogarithmicScale ? 'logarithmic' : 'linear',
                 plotBands: []
             };
@@ -524,27 +524,23 @@ export class AppComponent implements OnDestroy {
             return;
         }
 
-        const XMin = 10, XMax = 24000;
         const xAxisBands: Highcharts.XAxisPlotBandsOptions[] = [];
         const selectedChannelName = this.correctionChannelName(selectedChannel);
         const bandLabelColor = this.darkThemeEnabled ? '#9baac1' : '#525b68';
         const disabledBandFill = this.darkThemeEnabled ? 'rgba(69, 215, 255, 0.08)' : 'rgba(37, 83, 199, 0.06)';
         const crossoverBandFill = this.darkThemeEnabled ? 'rgba(155, 170, 193, 0.07)' : 'rgba(20, 24, 31, 0.05)';
 
-        // Channel title is shown in the chart toolbar above the plot.
-        this.chartOptions.title = { text: '' };
-
         if (selectedChannel.frequencyRangeRolloff && selectedChannel.frequencyRangeRolloff < 20000) {
             xAxisBands.push({
                 from: selectedChannel.frequencyRangeRolloff,
                 to: XMax,
-                color: disabledBandFill,
+                color: crossoverBandFill,
                 label: {
                     text: 'Disabled',
-                    align: 'right',
-                    textAlign: 'right',
-                    x: -6,
-                    y: 42,
+                    // align: 'right',
+                    // textAlign: 'right',
+                    // x: -6,
+                    y: 50,
                     style: { color: bandLabelColor }
                 }
             });
@@ -563,7 +559,7 @@ export class AppComponent implements OnDestroy {
                 color: crossoverBandFill,
                 label: {
                     text: customCrossover ? 'Crossover' : 'Auto crossover',
-                    y: 22,
+                    y: 50,
                     style: { color: bandLabelColor }
                 }
             });
