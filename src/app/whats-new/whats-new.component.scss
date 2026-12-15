@@ -36,6 +36,7 @@
     text-wrap: balance;
 }
 
+// The title receives initial focus for screen readers, but is not a control.
 .release-header h2:focus {
     outline: none;
 }

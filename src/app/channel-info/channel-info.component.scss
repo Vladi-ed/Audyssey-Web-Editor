@@ -1,7 +1,7 @@
 :host {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 16px;
     margin-top: 8px;
 }
 
@@ -25,6 +25,7 @@ mat-form-field {
 .info-icon {
     opacity: 0.72;
     transition: opacity 160ms var(--ady-ease);
+    margin-left: 1px;
 
     &:hover {
         opacity: 1;
@@ -32,8 +33,9 @@ mat-form-field {
 }
 
 .channel-meta {
-    margin: -2px 0 0 4px;
-    color: light-dark(#3b4350, #b8c4d4);
-    font-size: var(--ady-text-sm);
+    margin: -2px 0px 4px 16px;
+    color: light-dark(#525b6d, #b8c4d4);
+    font-size: 12px;
+    letter-spacing: var(--mat-form-field-outlined-label-text-tracking, var(--mat-sys-body-large-tracking));
     font-variant-numeric: tabular-nums;
 }

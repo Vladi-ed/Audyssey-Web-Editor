@@ -35,6 +35,7 @@ $dark-theme: mat.m2-define-dark-theme((
     density: -1
 ));
 
+// Include theme styles for all used components
 @include mat.core-theme($light-theme);
 @include mat.card-theme($light-theme);
 @include mat.checkbox-theme($light-theme);
@@ -49,7 +50,7 @@ $dark-theme: mat.m2-define-dark-theme((
 
 :root {
     color-scheme: light;
-    --ady-font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --ady-font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto;
     --ady-bg: #dfe4ec;
     --ady-surface: #ffffff;
     --ady-surface-subtle: #f6f8fa;
@@ -77,7 +78,7 @@ $dark-theme: mat.m2-define-dark-theme((
 
 .whats-new-panel {
     @include mat.dialog-overrides((
-        container-color: light-dark(#ffffff, #0b192b),
+        container-color: light-dark(#fff, #0b192b),
         container-shape: 12px,
     ));
 }
@@ -92,15 +93,12 @@ html[data-theme='dark'] {
 
 body {
     margin: 0;
-    font-family: var(--ady-font);
+    font-family: var(--ady-font), sans-serif;
     font-size: var(--ady-text-body);
     line-height: 1.5;
     color: var(--ady-text);
     background-color: var(--ady-bg);
     -webkit-font-smoothing: antialiased;
-    --mat-snack-bar-container-color: #1c222b;
-    --mat-snack-bar-supporting-text-color: #eef2f7;
-    --mat-snack-bar-button-color: #79b8ff;
     --mat-checkbox-selected-checkmark-color: #ffffff;
     --mat-checkbox-selected-icon-color: var(--ady-accent);
     --mat-checkbox-selected-hover-icon-color: var(--ady-accent-hover);
@@ -124,7 +122,6 @@ body.dark-theme {
     @include mat.input-color($dark-theme);
     @include mat.radio-color($dark-theme);
     @include mat.select-color($dark-theme);
-    @include mat.snack-bar-color($dark-theme);
     @include mat.tooltip-color($dark-theme);
     @include mat.dialog-color($dark-theme);
 
@@ -154,9 +151,6 @@ body.dark-theme {
     --ady-shadow-sm: var(--ady-glow);
     --ady-shadow-md: 0 18px 50px rgba(0, 0, 0, 0.45);
 
-    --mat-snack-bar-container-color: #0b1b34;
-    --mat-snack-bar-supporting-text-color: var(--ady-text);
-    --mat-snack-bar-button-color: var(--ady-cyan);
     --mat-checkbox-selected-checkmark-color: #02111f;
     --mdc-checkbox-selected-checkmark-color: #03111e;
     --mdc-checkbox-selected-icon-color: var(--ady-cyan);
@@ -197,10 +191,8 @@ body.dark-theme {
         backdrop-filter: blur(14px);
     }
 
-    .mat-mdc-card {
-        border-radius: 16px;
-    }
-
+    // Every accordion panel owns its outline. This avoids broken corners when a
+    // neighboring panel expands and Material adds its spacing class.
     .info-panels .mat-expansion-panel {
         border-radius: 14px !important;
         box-shadow: none !important;
@@ -236,6 +228,12 @@ body.dark-theme {
     .mat-mdc-option:hover:not(.mdc-list-item--disabled),
     .mat-mdc-option.mdc-list-item--selected:not(.mdc-list-item--disabled) {
         background: rgba(46, 137, 255, 0.16) !important;
+    }
+
+    .mat-mdc-snack-bar-container .mat-mdc-snackbar-surface {
+        background: linear-gradient(145deg, rgba(12, 27, 50, 0.97), rgba(5, 15, 31, 0.97));
+        box-shadow: var(--ady-glow), var(--ady-shadow-md);
+        backdrop-filter: blur(14px);
     }
 
     .mat-mdc-tooltip .mdc-tooltip__surface {
@@ -310,7 +308,7 @@ input[type='number'],
 .mat-mdc-card {
     color: var(--ady-text);
     border: 1px solid var(--ady-border);
-    border-radius: var(--ady-radius-md);
+    border-radius: var(--ady-radius-md) !important;
     background-color: var(--ady-surface) !important;
     box-shadow: var(--ady-shadow-sm) !important;
 }
@@ -366,7 +364,7 @@ input[type='number'],
 }
 
 .mat-expansion-panel-body {
-    padding: 12px 14px !important;
+    padding: 13px 18px !important;
 }
 
 .mat-mdc-form-field {
@@ -397,9 +395,39 @@ input[type='number'],
     background-color: var(--ady-accent-tint) !important;
 }
 
+// Snackbar: same surface, border and button language as cards and .flat-btn.
+body {
+    @include mat.snack-bar-overrides((
+        container-color: var(--ady-surface),
+        supporting-text-color: var(--ady-text),
+        button-color: var(--ady-accent),
+        container-shape: var(--ady-radius-md),
+        supporting-text-font: var(--ady-font),
+        supporting-text-size: var(--ady-text-body),
+        supporting-text-weight: 500,
+    ));
+}
+
 .mat-mdc-snack-bar-container .mat-mdc-snackbar-surface {
+    border: 1px solid var(--ady-border);
+    box-shadow: var(--ady-shadow-md);
+}
+
+.mat-mdc-snack-bar-container .mdc-button.mat-mdc-snack-bar-action {
+    // The button theme isn't included, so these tokens are otherwise undefined
+    // and the state layer renders fully opaque on hover.
+    --mat-button-text-hover-state-layer-opacity: 0.08;
+    --mat-button-text-focus-state-layer-opacity: 0.12;
+    --mat-button-text-pressed-state-layer-opacity: 0.12;
+
+    font-weight: 600;
     border: 1px solid var(--ady-border-strong);
     border-radius: var(--ady-radius-sm);
+    transition: border-color 160ms var(--ady-ease), background-color 160ms var(--ady-ease);
+}
+
+.mat-mdc-snack-bar-container .mdc-button.mat-mdc-snack-bar-action:hover {
+    border-color: var(--ady-accent);
 }
 
 .mat-mdc-tooltip .mdc-tooltip__surface {
@@ -475,13 +503,9 @@ input[type='number'],
     cursor: ns-resize;
 }
 
-.mdc-button.mat-mdc-snack-bar-action {
-    border: 1px solid var(--ady-border-strong);
-}
-
 .highcharts-container,
 .highcharts-root {
-    font-family: var(--ady-font) !important;
+    font-family: var(--ady-font), sans-serif !important;
     font-variant-numeric: tabular-nums;
 }
 
@@ -519,11 +543,8 @@ input[type='number'],
 }
 
 .about-footer code {
-    padding: 1px 5px;
-    font-size: 0.92em;
+    font-size: 1.09em;
     color: var(--ady-accent);
-    border-radius: 4px;
-    background-color: var(--ady-accent-tint);
 }
 
 @media (prefers-reduced-motion: reduce) {

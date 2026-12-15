@@ -1,6 +1,6 @@
 :host {
     display: block;
-    max-width: 2200px;
+    max-width: 2000px;
     margin: 0 auto;
     padding: 0 max(16px, env(safe-area-inset-right)) 24px max(16px, env(safe-area-inset-left));
 }
@@ -272,7 +272,7 @@ highcharts-chart {
 }
 
 .chart-card.is-empty highcharts-chart {
-    height: 290px;
+    height: 458px;
     min-height: 0;
     visibility: hidden;
     pointer-events: none;

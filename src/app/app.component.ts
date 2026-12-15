@@ -196,7 +196,7 @@ export class AppComponent implements OnDestroy {
             this.subwooferOverlayEnabled = false;
             this.updateChart();
             this.chartObj?.zoomOut();
-            setTimeout(() => this.chartObj?.reflow(), 0);
+            // setTimeout(() => this.chartObj?.reflow(), 0);
         },
         processed: measurements => {
             this.calculatedChannelsData = measurements;
@@ -222,6 +222,7 @@ export class AppComponent implements OnDestroy {
         return this.fileLoader.isLoading;
     }
 
+    // The correction owner can differ from the selected physical output.
     get selectedChannel(): DetectedChannel | undefined {
         return resolveCorrectionChannel(this.selectedChannelRaw, this.audysseyData.detectedChannels, this.audysseyData.subwooferMode);
     }
@@ -287,6 +288,7 @@ export class AppComponent implements OnDestroy {
 
     chartCallback: Highcharts.ChartCallbackFunction = (chart) => {
         let draggedPointX: number;
+        // draggable point series
         chart.series[3].update({
             type: 'scatter',
             point: {
@@ -319,6 +321,7 @@ export class AppComponent implements OnDestroy {
                         const absY = newValues?.['y'] ?? event.target.y;
                         if (typeof x !== 'number' || typeof absY !== 'number') return false;
 
+                        // ADY stores offsets relative to the base curve, not absolute graph values.
                         const baseVal = getBaseCurveValue(
                             x,
                             this.audysseyData.enTargetCurveType,
@@ -335,6 +338,8 @@ export class AppComponent implements OnDestroy {
                             const coordinates = point.replace(/[{}]/g, '').split(',');
                             const pointFreq = Number.parseFloat(coordinates[0]);
                             if (Math.abs(pointFreq - draggedPointX) < 0.01) {
+                                // We construct the string as {Freq, Offset}
+                                // Audyssey files expect the user points to be stored as offsets.
                                 newCurvePoints[i] = `{${x}, ${newOffset.toFixed(2)}}`;
                             } else newCurvePoints[i] = point;
                         });
@@ -429,7 +434,7 @@ export class AppComponent implements OnDestroy {
         const seriesThemes = [
             {
                 color: this.darkThemeEnabled ? '#5ec962' : '#719f20',
-                lineWidth: this.darkThemeEnabled ? 1.6 : 1.5,
+                lineWidth: this.darkThemeEnabled ? 1.5 : 1,
                 zoneAxis: 'y',
                 zones: measuredZones,
             },
@@ -453,6 +458,7 @@ export class AppComponent implements OnDestroy {
             },
         ];
 
+        // Keep the saved options themed too, so later data updates retain the colors.
         this.chartOptions.series = this.chartOptions.series?.map((series, index) => ({
             ...series,
             ...seriesThemes[index],
@@ -503,7 +509,7 @@ export class AppComponent implements OnDestroy {
         const selectedChannel = this.selectedChannel;
 
         if (!selectedChannel) {
-            this.chartOptions.title = { text: '' };
+            // this.chartOptions.title = { text: '' };
             this.chartOptions.xAxis = {
                 min: 10,
                 max: 24000,

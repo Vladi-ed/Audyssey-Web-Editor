@@ -14,17 +14,17 @@ export const initOptions: Options = {
     rules: [{
       chartOptions: {
         chart: {
-          spacingLeft: 4,
-          spacingRight: 4,
-          spacingTop: 4,
-          spacingBottom: 6,
-          marginLeft: 4,
-          marginRight: 4,
-          marginTop: 4,
+          spacingLeft: 0,
+          spacingRight: 0,
+          spacingTop: 0,
+          spacingBottom: 4,
+          marginLeft: -16,
+          marginRight: 0,
+          marginTop: -1,
         },
         subtitle: { text: '' },
         xAxis: {
-          title: { margin: 4 },
+          title: { margin: 6 },
         },
         yAxis: {
           enabled: false,
@@ -64,8 +64,8 @@ export const initOptions: Options = {
       contextButton: {
         menuItems: ['viewFullscreen', 'downloadPNG', 'downloadSVG'],
         symbolStroke: '#525b68',
-        x: -6,
-        y: 6,
+        x: -10,
+        y: 1,
         theme: {
           fill: 'transparent',
           stroke: 'transparent',
@@ -84,7 +84,7 @@ export const initOptions: Options = {
   accessibility: { enabled: false },
   title: {
     text: '',
-    style: { color: '#14181f', fontSize: '16px', fontWeight: '600' }
+    // style: { color: '#14181f', fontSize: '16px', fontWeight: '600' }
   },
   subtitle: {
     text: '',
@@ -270,7 +270,7 @@ export const seriesOptions: SeriesOptionsType[] = [
     name: 'Subwoofer',
     data: [],
     dashStyle: 'ShortDash',
-    lineWidth: 1.2,
+    lineWidth: 1,
     type: 'spline',
     color: '#6b7280',
   },
