@@ -64,8 +64,6 @@ $dark-theme: mat.m2-define-dark-theme((
     --ady-accent-contrast: #ffffff;
     --ady-accent-tint: rgba(37, 83, 199, 0.08);
     --ady-danger: #c4362c;
-    --ady-telegram-start: #424d58;
-    --ady-telegram-end: #272a2f;
     --ady-shadow-sm: 0 1px 2px rgba(20, 24, 31, 0.05);
     --ady-shadow-md: 0 10px 28px rgba(20, 24, 31, 0.1);
     --ady-radius-sm: 8px;
@@ -153,8 +151,6 @@ body.dark-theme {
     --ady-accent-contrast: #02111f;
     --ady-accent-tint: rgba(69, 215, 255, 0.12);
     --ady-danger: #f06a65;
-    --ady-telegram-start: #2aa0dc;
-    --ady-telegram-end: #1b7cb5;
     --ady-shadow-sm: var(--ady-glow);
     --ady-shadow-md: 0 18px 50px rgba(0, 0, 0, 0.45);
 
@@ -508,6 +504,41 @@ body {
     color: var(--ady-accent-contrast);
     border-color: var(--ady-accent-hover);
     background-color: var(--ady-accent-hover);
+}
+
+.info-btn {
+    display: inline-flex;
+    width: 24px;
+    height: 24px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    color: var(--ady-text-muted);
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+    flex-shrink: 0;
+    opacity: 0.78;
+    transition: color 160ms var(--ady-ease), background-color 160ms var(--ady-ease), opacity 160ms var(--ady-ease);
+}
+
+.info-btn:hover,
+.info-btn:focus-visible {
+    color: var(--ady-text);
+    background-color: var(--ady-surface-hover);
+    opacity: 1;
+}
+
+.info-btn:focus-visible {
+    outline: 2px solid var(--ady-accent);
+    outline-offset: 1px;
+}
+
+.info-btn svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
 }
 
 .tooltip-header {

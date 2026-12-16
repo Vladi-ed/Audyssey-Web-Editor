@@ -527,7 +527,6 @@ export class AppComponent implements OnDestroy {
         const xAxisBands: Highcharts.XAxisPlotBandsOptions[] = [];
         const selectedChannelName = this.correctionChannelName(selectedChannel);
         const bandLabelColor = this.darkThemeEnabled ? '#9baac1' : '#525b68';
-        const disabledBandFill = this.darkThemeEnabled ? 'rgba(69, 215, 255, 0.08)' : 'rgba(37, 83, 199, 0.06)';
         const crossoverBandFill = this.darkThemeEnabled ? 'rgba(155, 170, 193, 0.07)' : 'rgba(20, 24, 31, 0.05)';
 
         if (selectedChannel.frequencyRangeRolloff && selectedChannel.frequencyRangeRolloff < 20000) {

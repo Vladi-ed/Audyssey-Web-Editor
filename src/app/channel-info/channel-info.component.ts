@@ -1,4 +1,4 @@
-import { DecimalPipe, NgOptimizedImage } from '@angular/common';
+import { DecimalPipe } from '@angular/common';
 import { Component, computed, effect, input, linkedSignal, output, untracked } from '@angular/core';
 import { disabled, form, FormField, max, min, required, validate } from '@angular/forms/signals';
 import { MatCheckbox } from '@angular/material/checkbox';
@@ -16,7 +16,7 @@ import { getReceiverCrossoverOptions } from '../helper-functions/receiver-crosso
 import { decodeCrossover } from '../helper-functions/decode-crossover';
 
 @Component({
-    imports: [DecimalPipe, FormField, MatCheckbox, MatOption, MatError, MatFormField, MatLabel, MatInput, MatRadioButton, MatRadioGroup, MatSelect, MatTooltip, NgOptimizedImage],
+    imports: [DecimalPipe, FormField, MatCheckbox, MatOption, MatError, MatFormField, MatLabel, MatInput, MatRadioButton, MatRadioGroup, MatSelect, MatTooltip],
     selector: 'app-channel-info',
     styleUrl: './channel-info.component.scss',
     templateUrl: './channel-info.component.html',

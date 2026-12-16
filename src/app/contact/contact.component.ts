@@ -7,6 +7,7 @@ import { MatError, MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { MatRadioButton, MatRadioGroup } from '@angular/material/radio';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatTooltip } from '@angular/material/tooltip';
 
 export interface ContactDialogData {
     model?: string;
@@ -31,6 +32,7 @@ type ContactType = 'question' | 'feature' | 'bug';
         MatLabel,
         MatRadioButton,
         MatRadioGroup,
+        MatTooltip,
     ],
     templateUrl: './contact.component.html',
     styleUrl: './contact.component.scss',

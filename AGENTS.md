@@ -11,6 +11,7 @@ Don't use python, only Node.js
 - Count boolean attributes, property bindings, two-way bindings, event handlers,
   and template references as attributes. Preserve their order and values.
 - Keep the existing layout for tags with three or fewer attributes.
+- Do not apply this rule to `<svg>` tags or elements inside `<svg>`.
 
 # Browser verification
 

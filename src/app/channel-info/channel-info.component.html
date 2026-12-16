@@ -15,14 +15,16 @@
                 <mat-error>{{ error.message ?? 'Enter a finite number.' }}</mat-error>
             }
         </mat-form-field>
-        <img
-            ngSrc="assets/info-icon.svg"
-            height="15"
-            width="15"
-            alt="About correction limit"
-            class="info-icon"
+        <button
+            #correctionLimitTip="matTooltip"
+            (click)="correctionLimitTip.toggle()"
+            aria-label="About correction limit"
+            class="info-btn"
             matTooltip="Correction limit from 20 to 20,000 Hz. Use 20,000 Hz for the full range."
+            type="button"
         >
+            <svg aria-hidden="true" viewBox="48 -912 864 864"><path d="M454-298h52v-230h-52v230Zm45.92-298.54q8.39-8.08 8.39-20.02t-8.08-20.23q-8.08-8.28-20.02-8.28T459.98-637q-8.29 8.08-8.29 20.02t8.18 20.23q8.17 8.29 19.92 8.29 11.75 0 20.13-8.08ZM480.34-116q-75.11 0-141.48-28.42-66.37-28.42-116.18-78.21-49.81-49.79-78.25-116.09Q116-405.01 116-480.39q0-75.38 28.42-141.25t78.21-115.68q49.79-49.81 116.09-78.25Q405.01-844 480.39-844q75.38 0 141.25 28.42t115.68 78.21q49.81 49.79 78.25 115.85Q844-555.45 844-480.34q0 75.11-28.42 141.48-28.42 66.37-78.21 116.18-49.79 49.81-115.85 78.25Q555.45-116 480.34-116Zm-.34-52q130 0 221-91t91-221q0-130-91-221t-221-91q-130 0-221 91t-91 221q0 130 91 221t221 91Zm0-312Z"/></svg>
+        </button>
     </div>
 }
 
@@ -70,14 +72,16 @@
             <mat-error>{{ error.message ?? 'Enter a finite distance, or leave empty for Auto.' }}</mat-error>
         }
     </mat-form-field>
-    <img
-        ngSrc="assets/info-icon.svg"
-        height="15"
-        width="15"
-        alt="About distance override"
-        class="info-icon"
+    <button
+        #distanceTip="matTooltip"
+        (click)="distanceTip.toggle()"
+        aria-label="About distance override"
+        class="info-btn"
         matTooltip="Leave empty to use the automatic distance."
+        type="button"
     >
+        <svg aria-hidden="true" viewBox="48 -912 864 864"><path d="M454-298h52v-230h-52v230Zm45.92-298.54q8.39-8.08 8.39-20.02t-8.08-20.23q-8.08-8.28-20.02-8.28T459.98-637q-8.29 8.08-8.29 20.02t8.18 20.23q8.17 8.29 19.92 8.29 11.75 0 20.13-8.08ZM480.34-116q-75.11 0-141.48-28.42-66.37-28.42-116.18-78.21-49.81-49.79-78.25-116.09Q116-405.01 116-480.39q0-75.38 28.42-141.25t78.21-115.68q49.79-49.81 116.09-78.25Q405.01-844 480.39-844q75.38 0 141.25 28.42t115.68 78.21q49.81 49.79 78.25 115.85Q844-555.45 844-480.34q0 75.11-28.42 141.48-28.42 66.37-78.21 116.18-49.79 49.81-115.85 78.25Q555.45-116 480.34-116Zm-.34-52q130 0 221-91t91-221q0-130-91-221t-221-91q-130 0-221 91t-91 221q0 130 91 221t221 91Zm0-312Z"/></svg>
+    </button>
 </div>
 @if (channel.trimAdjustment) {
     <p class="channel-meta" matTooltip="Calibration offset added to the automatic level calculation unless Level override is set.">
@@ -99,14 +103,16 @@
             <mat-error>{{ error.message ?? 'Enter a finite level, or leave empty for Auto.' }}</mat-error>
         }
     </mat-form-field>
-    <img
-        ngSrc="assets/info-icon.svg"
-        height="15"
-        width="15"
-        alt="About level override"
-        class="info-icon"
+    <button
+        #levelTip="matTooltip"
+        (click)="levelTip.toggle()"
+        aria-label="About level override"
+        class="info-btn"
         matTooltip="Manual speaker level. Replaces the automatic level including calibration trim. Leave empty to use the automatic level based on Calibration trim."
+        type="button"
     >
+        <svg aria-hidden="true" viewBox="48 -912 864 864"><path d="M454-298h52v-230h-52v230Zm45.92-298.54q8.39-8.08 8.39-20.02t-8.08-20.23q-8.08-8.28-20.02-8.28T459.98-637q-8.29 8.08-8.29 20.02t8.18 20.23q8.17 8.29 19.92 8.29 11.75 0 20.13-8.08ZM480.34-116q-75.11 0-141.48-28.42-66.37-28.42-116.18-78.21-49.81-49.79-78.25-116.09Q116-405.01 116-480.39q0-75.38 28.42-141.25t78.21-115.68q49.79-49.81 116.09-78.25Q405.01-844 480.39-844q75.38 0 141.25 28.42t115.68 78.21q49.81 49.79 78.25 115.85Q844-555.45 844-480.34q0 75.11-28.42 141.48-28.42 66.37-78.21 116.18-49.79 49.81-115.85 78.25Q555.45-116 480.34-116Zm-.34-52q130 0 221-91t91-221q0-130-91-221t-221-91q-130 0-221 91t-91 221q0 130 91 221t221 91Zm0-312Z"/></svg>
+    </button>
 </div>
 
 @if (!isSubwoofer(channel)) {
@@ -128,14 +134,16 @@
                 }
             </mat-select>
         </mat-form-field>
-        <img
-            ngSrc="assets/info-icon.svg"
-            height="15"
-            width="15"
-            alt="About custom crossover"
-            class="info-icon"
+        <button
+            #crossoverTip="matTooltip"
+            (click)="crossoverTip.toggle()"
+            aria-label="About custom crossover"
+            class="info-btn"
             matTooltip="Low frequency crossover to a subwoofer"
+            type="button"
         >
+            <svg aria-hidden="true" viewBox="48 -912 864 864"><path d="M454-298h52v-230h-52v230Zm45.92-298.54q8.39-8.08 8.39-20.02t-8.08-20.23q-8.08-8.28-20.02-8.28T459.98-637q-8.29 8.08-8.29 20.02t8.18 20.23q8.17 8.29 19.92 8.29 11.75 0 20.13-8.08ZM480.34-116q-75.11 0-141.48-28.42-66.37-28.42-116.18-78.21-49.81-49.79-78.25-116.09Q116-405.01 116-480.39q0-75.38 28.42-141.25t78.21-115.68q49.79-49.81 116.09-78.25Q405.01-844 480.39-844q75.38 0 141.25 28.42t115.68 78.21q49.81 49.79 78.25 115.85Q844-555.45 844-480.34q0 75.11-28.42 141.48-28.42 66.37-78.21 116.18-49.79 49.81-115.85 78.25Q555.45-116 480.34-116Zm-.34-52q130 0 221-91t91-221q0-130-91-221t-221-91q-130 0-221 91t-91 221q0 130 91 221t221 91Zm0-312Z"/></svg>
+        </button>
     </div>
 
     <div class="setting-row">
@@ -170,31 +178,47 @@
                 <mat-option [value]="'L'">Large</mat-option>
             </mat-select>
         </mat-form-field>
-        <img
-            ngSrc="assets/info-icon.svg"
-            height="15"
-            width="15"
-            alt="About custom speaker type"
-            class="info-icon"
+        <button
+            #speakerTypeTip="matTooltip"
+            (click)="speakerTypeTip.toggle()"
+            aria-label="About custom speaker type"
+            class="info-btn"
             matTooltip="Choose 'Large' to disable a subwoofer crossover for this channel. Auto resets both speaker type and crossover to automatic."
+            type="button"
         >
+            <svg aria-hidden="true" viewBox="48 -912 864 864"><path d="M454-298h52v-230h-52v230Zm45.92-298.54q8.39-8.08 8.39-20.02t-8.08-20.23q-8.08-8.28-20.02-8.28T459.98-637q-8.29 8.08-8.29 20.02t8.18 20.23q8.17 8.29 19.92 8.29 11.75 0 20.13-8.08ZM480.34-116q-75.11 0-141.48-28.42-66.37-28.42-116.18-78.21-49.81-49.79-78.25-116.09Q116-405.01 116-480.39q0-75.38 28.42-141.25t78.21-115.68q49.79-49.81 116.09-78.25Q405.01-844 480.39-844q75.38 0 141.25 28.42t115.68 78.21q49.81 49.79 78.25 115.85Q844-555.45 844-480.34q0 75.11-28.42 141.48-28.42 66.37-78.21 116.18-49.79 49.81-115.85 78.25Q555.45-116 480.34-116Zm-.34-52q130 0 221-91t91-221q0-130-91-221t-221-91q-130 0-221 91t-91 221q0 130 91 221t221 91Zm0-312Z"/></svg>
+        </button>
     </div>
 
-    <mat-checkbox [formField]="settingsForm.midrangeCompensation" matTooltip="Applies midrange dip to the correction curve, which can reduce harshness near a speaker's crossover region." style="margin-bottom: -16px">
-        Midrange Compensation
-    </mat-checkbox>
+    <div class="setting-row checkbox-row">
+        <mat-checkbox [formField]="settingsForm.midrangeCompensation">
+            Midrange Compensation
+        </mat-checkbox>
+        <button
+            #midrangeTip="matTooltip"
+            (click)="midrangeTip.toggle()"
+            aria-label="About midrange compensation"
+            class="info-btn"
+            matTooltip="Applies midrange dip to the correction curve, which can reduce harshness near a speaker's crossover region."
+            type="button"
+        >
+            <svg aria-hidden="true" viewBox="48 -912 864 864"><path d="M454-298h52v-230h-52v230Zm45.92-298.54q8.39-8.08 8.39-20.02t-8.08-20.23q-8.08-8.28-20.02-8.28T459.98-637q-8.29 8.08-8.29 20.02t8.18 20.23q8.17 8.29 19.92 8.29 11.75 0 20.13-8.08ZM480.34-116q-75.11 0-141.48-28.42-66.37-28.42-116.18-78.21-49.81-49.79-78.25-116.09Q116-405.01 116-480.39q0-75.38 28.42-141.25t78.21-115.68q49.79-49.81 116.09-78.25Q405.01-844 480.39-844q75.38 0 141.25 28.42t115.68 78.21q49.81 49.79 78.25 115.85Q844-555.45 844-480.34q0 75.11-28.42 141.48-28.42 66.37-78.21 116.18-49.79 49.81-115.85 78.25Q555.45-116 480.34-116Zm-.34-52q130 0 221-91t91-221q0-130-91-221t-221-91q-130 0-221 91t-91 221q0 130 91 221t221 91Zm0-312Z"/></svg>
+        </button>
+    </div>
 }
 
-<div class="setting-row">
+<div class="setting-row checkbox-row">
     <mat-checkbox [formField]="settingsForm.isReversePolarity">
         Reversed polarity
     </mat-checkbox>
-    <img
-        ngSrc="assets/info-icon.svg"
-        height="15"
-        width="15"
-        alt="About reversed polarity"
-        class="info-icon"
+    <button
+        #polarityTip="matTooltip"
+        (click)="polarityTip.toggle()"
+        aria-label="About reversed polarity"
+        class="info-btn"
         matTooltip="Polarity reported during measurement. Original App uses this flag when calculating automatic distance; changing it does not directly invert the receiver's audio output."
+        type="button"
     >
+        <svg aria-hidden="true" viewBox="48 -912 864 864"><path d="M454-298h52v-230h-52v230Zm45.92-298.54q8.39-8.08 8.39-20.02t-8.08-20.23q-8.08-8.28-20.02-8.28T459.98-637q-8.29 8.08-8.29 20.02t8.18 20.23q8.17 8.29 19.92 8.29 11.75 0 20.13-8.08ZM480.34-116q-75.11 0-141.48-28.42-66.37-28.42-116.18-78.21-49.81-49.79-78.25-116.09Q116-405.01 116-480.39q0-75.38 28.42-141.25t78.21-115.68q49.79-49.81 116.09-78.25Q405.01-844 480.39-844q75.38 0 141.25 28.42t115.68 78.21q49.81 49.79 78.25 115.85Q844-555.45 844-480.34q0 75.11-28.42 141.48-28.42 66.37-78.21 116.18-49.79 49.81-115.85 78.25Q555.45-116 480.34-116Zm-.34-52q130 0 221-91t91-221q0-130-91-221t-221-91q-130 0-221 91t-91 221q0 130 91 221t221 91Zm0-312Z"/></svg>
+    </button>
 </div>

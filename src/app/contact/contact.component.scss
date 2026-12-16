@@ -58,6 +58,12 @@ textarea {
     font-variant-numeric: tabular-nums;
 }
 
+.stats-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
 .contact-footer {
     flex-shrink: 0;
     gap: 10px;

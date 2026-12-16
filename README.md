@@ -125,9 +125,10 @@ counter in local storage. This is not automatic saving of the edited ADY documen
 
 ### HTML template formatting
 
-Tags with more than three attributes use one attribute per line. Boolean attributes,
-Angular bindings, and event handlers all count as attributes. Tags with three
-or fewer attributes keep their existing layout.
+Tags with more than three attributes use one attribute per line (excluding
+`<svg>` tags and their child elements). Boolean attributes, Angular bindings,
+and event handlers all count as attributes. Tags with three or fewer attributes
+keep their existing layout.
 
 ```html
 <input
