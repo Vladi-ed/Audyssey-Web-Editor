@@ -64,6 +64,8 @@ $dark-theme: mat.m2-define-dark-theme((
     --ady-accent-contrast: #ffffff;
     --ady-accent-tint: rgba(37, 83, 199, 0.08);
     --ady-danger: #c4362c;
+    --ady-telegram-start: #424d58;
+    --ady-telegram-end: #272a2f;
     --ady-shadow-sm: 0 1px 2px rgba(20, 24, 31, 0.05);
     --ady-shadow-md: 0 10px 28px rgba(20, 24, 31, 0.1);
     --ady-radius-sm: 8px;
@@ -78,7 +80,7 @@ $dark-theme: mat.m2-define-dark-theme((
 
 .whats-new-panel {
     @include mat.dialog-overrides((
-        container-color: light-dark(#fff, #0b192b),
+        container-color: light-dark(#ffffff, #0c1b32),
         container-shape: 12px,
     ));
 }
@@ -151,15 +153,16 @@ body.dark-theme {
     --ady-accent-contrast: #02111f;
     --ady-accent-tint: rgba(69, 215, 255, 0.12);
     --ady-danger: #f06a65;
+    --ady-telegram-start: #2aa0dc;
+    --ady-telegram-end: #1b7cb5;
     --ady-shadow-sm: var(--ady-glow);
     --ady-shadow-md: 0 18px 50px rgba(0, 0, 0, 0.45);
 
     --mat-checkbox-selected-checkmark-color: #02111f;
-    --mdc-checkbox-selected-checkmark-color: #03111e;
-    --mdc-checkbox-selected-icon-color: var(--ady-cyan);
-    --mdc-checkbox-selected-focus-icon-color: var(--ady-cyan);
-    --mdc-checkbox-selected-hover-icon-color: #74e3ff;
-    --mdc-checkbox-selected-pressed-icon-color: #74e3ff;
+    --mat-checkbox-selected-icon-color: var(--ady-cyan);
+    --mat-checkbox-selected-focus-icon-color: var(--ady-cyan);
+    --mat-checkbox-selected-hover-icon-color: #74e3ff;
+    --mat-checkbox-selected-pressed-icon-color: #74e3ff;
     --mat-checkbox-label-text-color: var(--ady-text);
     --mat-radio-label-text-color: var(--ady-text);
     --mat-form-field-outlined-outline-color: rgba(109, 139, 177, 0.48);
@@ -218,6 +221,14 @@ body.dark-theme {
         background: rgba(3, 12, 27, 0.46);
     }
 
+    .mat-mdc-radio-button.mat-accent {
+        --mat-radio-selected-icon-color: var(--ady-cyan);
+        --mat-radio-selected-focus-icon-color: var(--ady-cyan);
+        --mat-radio-selected-hover-icon-color: #74e3ff;
+        --mat-radio-selected-pressed-icon-color: #74e3ff;
+        --mat-radio-checked-ripple-color: var(--ady-cyan);
+    }
+
     .mat-mdc-radio-button.mat-mdc-radio-checked {
         color: var(--ady-cyan);
     }
@@ -237,6 +248,12 @@ body.dark-theme {
         background: linear-gradient(145deg, rgba(12, 27, 50, 0.97), rgba(5, 15, 31, 0.97));
         box-shadow: var(--ady-glow), var(--ady-shadow-md);
         backdrop-filter: blur(14px);
+    }
+
+    .whats-new-panel .mat-mdc-dialog-surface {
+        border: 1px solid var(--ady-border);
+        background: linear-gradient(145deg, #0c1b32, #061124);
+        box-shadow: var(--ady-glow), var(--ady-shadow-md);
     }
 
     .mat-mdc-tooltip .mdc-tooltip__surface {

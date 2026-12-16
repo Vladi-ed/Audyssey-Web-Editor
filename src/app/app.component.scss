@@ -136,6 +136,20 @@
     fill: currentColor;
 }
 
+.icon-btn svg.telegram-icon {
+    width: 20px;
+    height: 20px;
+    fill: none;
+}
+
+.telegram-stop-start {
+    stop-color: var(--ady-telegram-start);
+}
+
+.telegram-stop-end {
+    stop-color: var(--ady-telegram-end);
+}
+
 .validation-status {
     color: var(--ady-danger);
     font-size: var(--ady-text-sm);
@@ -342,9 +356,19 @@ highcharts-chart {
         grid-template-columns: 280px minmax(0, 1fr);
     }
 
-    .file-name,
-    .chart-legend {
+    .file-name {
         display: none;
+    }
+
+    .chart-toolbar {
+        flex-wrap: wrap;
+        gap: 8px 12px;
+    }
+
+    .chart-legend {
+        flex-wrap: wrap;
+        gap: 6px 10px;
+        font-size: 0.75rem;
     }
 }
 
