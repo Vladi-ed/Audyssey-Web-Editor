@@ -408,8 +408,11 @@ export class AppComponent implements OnDestroy {
 
     private syncColorScheme() {
         const scheme = this.darkThemeEnabled ? 'dark' : 'light';
+        const colorScheme = this.darkThemeEnabled ? 'dark' : 'only light';
         this.document.documentElement.dataset['theme'] = scheme;
-        this.document.documentElement.style.colorScheme = scheme;
+        this.document.documentElement.style.colorScheme = colorScheme;
+        this.document.querySelector('meta[name="color-scheme"]')
+            ?.setAttribute('content', colorScheme);
         this.document.body.classList.toggle('dark-theme', this.darkThemeEnabled);
         this.document.querySelector('meta[name="theme-color"]')
             ?.setAttribute('content', this.darkThemeEnabled ? '#020916' : '#dfe4ec');

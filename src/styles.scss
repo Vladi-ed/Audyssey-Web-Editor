@@ -49,7 +49,7 @@ $dark-theme: mat.m2-define-dark-theme((
 @include mat.dialog-theme($light-theme);
 
 :root {
-    color-scheme: light;
+    color-scheme: only light;
     --ady-font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto;
     --ady-bg: #dfe4ec;
     --ady-surface: #ffffff;
@@ -89,6 +89,7 @@ html {
 }
 
 html[data-theme='dark'] {
+    color-scheme: dark;
     background-color: #020916;
 }
 

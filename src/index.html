@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <meta name="color-scheme" content="light dark">
+    <meta name="color-scheme" content="only light">
     <meta name="theme-color" content="#dfe4ec">
     <title>ADY Web Editor – Audyssey MultEQ .ady File Editor</title>
     <link rel="canonical" href="https://audyssey.pages.dev/" />
@@ -42,12 +42,16 @@
     <script>
         try {
             const isDark = localStorage.getItem('ady-editor.theme') === 'dark';
+            const colorScheme = isDark ? 'dark' : 'only light';
             document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
-            document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+            document.documentElement.style.colorScheme = colorScheme;
+            const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
+            if (colorSchemeMeta) colorSchemeMeta.setAttribute('content', colorScheme);
             const themeMeta = document.querySelector('meta[name="theme-color"]');
             if (themeMeta) themeMeta.setAttribute('content', isDark ? '#020916' : '#dfe4ec');
         } catch {
             document.documentElement.dataset.theme = 'light';
+            document.documentElement.style.colorScheme = 'only light';
         }
     </script>
 
