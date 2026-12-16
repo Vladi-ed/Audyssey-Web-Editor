@@ -3,6 +3,7 @@ import {
     Component,
     computed,
     effect,
+    inject,
     model,
     signal,
     untracked,
@@ -14,6 +15,7 @@ import { MatFormField, MatLabel } from '@angular/material/form-field';
 import { PointsConverterPipe } from './points-converter.pipe';
 import { MatInput } from '@angular/material/input';
 import { MatRipple } from '@angular/material/core';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTooltip } from '@angular/material/tooltip';
 import { prepareTargetCurvePointsForSave } from '../helper-functions/target-curve-boundaries';
 
@@ -36,6 +38,7 @@ import { prepareTargetCurvePointsForSave } from '../helper-functions/target-curv
     ]
 })
 export class TargetCurvePointsComponent {
+    private snackBar = inject(MatSnackBar);
     curvePoints = model.required<string[]>();
 
     localPoints: string[] = [];
@@ -102,7 +105,8 @@ export class TargetCurvePointsComponent {
 
     copyPoints() {
         // navigator.clipboard.writeText(JSON.stringify(this.curvePoints));
-        sessionStorage.setItem('target curve points', JSON.stringify(this.localPoints))
+        sessionStorage.setItem('target curve points', JSON.stringify(this.localPoints));
+        this.snackBar.open('Points copied.', 'Dismiss', { duration: 2500 });
     }
 
     pastePoints() {
@@ -114,10 +118,13 @@ export class TargetCurvePointsComponent {
                     this.localPoints = newPoints;
                     this.rowErrors.set(newPoints.map(point => this.validatePoint(point)));
                     this.showSaveBtn = true;
+                    this.snackBar.open('Points pasted.', 'Dismiss', { duration: 2500 });
                 }
+            } else {
+                this.snackBar.open('No copied points to paste.', 'Dismiss', { duration: 2500 });
             }
         } catch (e) {
-            console.warn('Cannot paste', e)
+            console.warn('Cannot paste', e);
         }
     }
 

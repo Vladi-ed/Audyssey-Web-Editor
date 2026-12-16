@@ -16,7 +16,7 @@ ADY Web Editor allows users:
 
 Available online at: **https://audyssey.pages.dev**
 
-[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/W7W6MK9TT)
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/vladi_ed)
 
 ## Using the editor
 

@@ -11,13 +11,13 @@ export interface ReleaseHighlights {
 export const releaseHighlights: ReleaseHighlights[] = [
     {
         version: '1.0.0',
-        date: '2026-12-15',
+        date: '2026-12-16',
         icons: ['settings', 'curve', 'upload', 'info'],
         highlights: [
-            'Redesigned light and dark themes with a cleaner header, chart toolbar, and wider workspace layout.',
-            'Confirm before discarding unapplied target curve edits when switching channels, opening files, or exporting.',
-            'Added an empty-state drop zone with quick Import and Load example actions and improved mobile chart layout.',
-            'Disabled automatic import statistics and refined the Contact form validation.',
+            'Redesigned light and dark themes with unified accents, cleaner header and dialogs, and improved chart readability.',
+            'Confirm before discarding unapplied target curve edits when switching channels, opening files, or exporting, with feedback when copying or pasting points.',
+            'Added an empty-state drop zone with quick Import and Load example actions and refined tablet and mobile layouts.',
+            'Interactive help buttons in channel settings and feedback form, plus disabled automatic import statistics.',
         ],
     },
     {

@@ -1,13 +1,13 @@
 # Changelog
 
-## 1.0.0 — 2026-12-15
+## 1.0.0 — 2026-12-16
 
-- Redesign the light and dark UI with unified design tokens, an updated chart toolbar and legend, and a wider `2200px` workspace container. (`ec20119`, `5079a44`, `a47ec60`)
+- Redesign the light and dark UI with unified design tokens, snackbar and dialog styling, cyan dark-theme accents for checkboxes and radio buttons, an updated chart toolbar and legend, outlined header utility icons (Telegram feedback and theme toggle), and a wider workspace container. (`ec20119`, `5079a44`, `a47ec60`, `1b010eb`, `af9df26`, `b542de5`, `e11cbae`, `ac3be22`)
 - Add an empty-state drop zone with quick **Import .ady file** and **Load example** actions, plus empty-state notes across sidebar panels. (`ec20119`, `2360b55`, `b4ab22f`)
-- Improve mobile layout: edge-to-edge chart spacing, full-width channel selector, aligned iOS `theme-color` and safe-area insets, and an inset Highcharts menu button with `Reset zoom` offset. (`2360b55`, `a47ec60`, `a40838c`)
+- Improve responsive tablet and mobile layouts: keep Y-axis dB labels visible on tablet/compact charts, hide the chart legend on phones, enlarge mobile draggable target-curve handles, fix Highcharts context menu overflow, keep `Disabled` and `Reset zoom` labels clear of each other, stack the What’s new dialog cleanly on mobile with an **OK** button, fix unwanted desktop/mobile spacing, and disable sticky mobile header tooltips. (`2360b55`, `a47ec60`, `a40838c`, `b7af08b`, `e11cbae`, `ac3be22`, `4cb284e`, `625d29a`, `301b466`)
+- Replace static Channel info help icons with accessible interactive info buttons (including Midrange Compensation and Send ADY stats), align the **Send feedback** dialog heading, polish the export support popup, and add Copy/Paste confirmation snackbars for target curve points. (`ac3be22`, `301b466`, `c6d3fa5`)
 - Confirm before discarding unapplied target curve edits when switching channels, opening another file or the example, or exporting. (`6dc3c87`)
-- Disable automatic import statistics by default (`importStatsEnabled = false`). (`6dc3c87`)
-- Show the Contact form message length counter only as an error when exceeding the 3,800-character limit. (`ca36c13`)
+- Disable automatic import statistics by default (`importStatsEnabled = false`), show the feedback form message counter only when exceeding 3,800 characters, opt out of Safari Adaptive Dark Mode when the light theme is active, update `@angular/material` / `@angular/cdk` to `22.3.4` to fix collapsed expansion panels in Safari 27.3, and add `llms.txt` and a compact `<noscript>` summary for crawlers. (`6dc3c87`, `ca36c13`, `4cb284e`, `7c0c493`, `f7eb493`)
 
 ## 0.9.7 — 2026-11-12
 
