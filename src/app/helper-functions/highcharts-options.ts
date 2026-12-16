@@ -60,7 +60,7 @@ export const initOptions: Options = {
                 position: {
                     align: 'right',
                     verticalAlign: 'top',
-                    x: -44,
+                    x: -60,
                     y: 6,
                 },
             },
