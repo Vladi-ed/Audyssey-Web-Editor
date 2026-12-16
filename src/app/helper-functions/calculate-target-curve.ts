@@ -78,7 +78,7 @@ export function calculateTargetCurve(curveType?: 1|2, midrangeComp?: boolean, cu
           dragMinY: base - 12,
           dragMaxY: base + 12,
         },
-        marker: { enabled: editable, radius: 4, states: { hover: { enabled: editable } } },
+        marker: { enabled: editable, states: { hover: { enabled: editable } } },
         className: editable ? 'draggable-cursor' : undefined,
       };
     });

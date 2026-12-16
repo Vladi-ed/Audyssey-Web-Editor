@@ -6,14 +6,35 @@
     position: absolute;
     top: calc(100% + 10px);
     right: 18px;
+    z-index: 20;
     box-sizing: border-box;
     width: min(375px, calc(100vw - 48px));
     padding: 20px;
     color: var(--ady-text);
-    border: 1px solid var(--ady-border-strong);
+    border: 1.5px solid light-dark(rgba(37, 83, 199, 0.45), rgba(69, 215, 255, 0.65));
     border-radius: var(--ady-radius-md);
-    background: var(--ady-surface);
-    box-shadow: var(--ady-shadow-md);
+    background-color: light-dark(#ffffff, #0f2444);
+    background-image: linear-gradient(
+        155deg,
+        light-dark(rgba(37, 83, 199, 0.04), rgba(69, 215, 255, 0.12)),
+        transparent 55%
+    );
+    box-shadow:
+        0 18px 48px light-dark(rgba(20, 24, 31, 0.22), rgba(0, 0, 0, 0.78)),
+        0 0 28px light-dark(rgba(37, 83, 199, 0.14), rgba(69, 215, 255, 0.22));
+    animation: support-pop-in 180ms var(--ady-ease);
+}
+
+@keyframes support-pop-in {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .export-support-card h2 {
@@ -25,7 +46,7 @@
 
 .export-support-card p {
     margin: 0;
-    color: var(--ady-text-muted);
+    color: light-dark(#3b4350, #c4d3e8);
     font-size: var(--ady-text-sm);
     line-height: 1.6;
 }
@@ -48,6 +69,7 @@
     text-decoration: none;
     border-color: var(--ady-accent);
     background: var(--ady-accent);
+    box-shadow: 0 0 18px light-dark(rgba(37, 83, 199, 0.2), rgba(69, 215, 255, 0.24));
 }
 
 .support-actions .support-link:hover {
@@ -56,10 +78,10 @@
     background: var(--ady-accent-hover);
 }
 
-.support-link img {
+.support-link svg {
     width: 18px;
     height: 18px;
-    object-fit: contain;
+    flex-shrink: 0;
 }
 
 .support-close,

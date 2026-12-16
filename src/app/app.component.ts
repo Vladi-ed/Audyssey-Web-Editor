@@ -1,4 +1,4 @@
-import { afterNextRender, ChangeDetectorRef, Component, computed, DestroyRef, inject, OnDestroy, viewChild } from '@angular/core';
+import { afterNextRender, ChangeDetectorRef, Component, computed, DestroyRef, effect, inject, OnDestroy, viewChild } from '@angular/core';
 import { AudysseyInterface } from './interfaces/audyssey-interface';
 import { DetectedChannel } from './interfaces/detected-channel';
 import { decodeChannelName } from './helper-functions/decode-channel-name';
@@ -93,6 +93,11 @@ export class AppComponent implements OnDestroy {
             // Keep the default theme when browser storage is unavailable.
         }
         this.syncColorScheme();
+
+        effect(() => {
+            this.isMobileLayout();
+            if (this.chartObj) this.applyChartTheme();
+        });
 
         afterNextRender(() => {
             const timer = setTimeout(() => {
@@ -414,6 +419,7 @@ export class AppComponent implements OnDestroy {
     }
 
     private applyChartTheme() {
+        const isMobile = this.isMobileLayout();
         const targetColor = this.darkThemeEnabled ? '#a77bff' : '#2553c7';
         const handleStroke = this.darkThemeEnabled ? '#f3edff' : '#ffffff';
         const measuredZones = this.darkThemeEnabled
@@ -449,11 +455,16 @@ export class AppComponent implements OnDestroy {
             {
                 color: targetColor,
                 marker: {
-                    lineWidth: 1.4,
+                    lineWidth: isMobile ? 2 : 1.4,
                     lineColor: handleStroke,
                     fillColor: targetColor,
-                    radius: 4,
+                    radius: isMobile ? 7 : 4,
                     symbol: 'circle',
+                    states: {
+                        hover: {
+                            radiusPlus: 2,
+                        },
+                    },
                 },
             },
         ];
