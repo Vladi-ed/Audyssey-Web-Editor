@@ -51,6 +51,7 @@
             "assets": [
               { "glob": "LICENSE", "input": ".", "output": "/" },
               "src/favicon.ico",
+              "src/llms.txt",
               "src/robots.txt",
               "src/sitemap.xml",
               "src/assets"
