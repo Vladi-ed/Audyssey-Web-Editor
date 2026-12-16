@@ -20,19 +20,16 @@ Available online at: **https://audyssey.pages.dev**
 
 ## Using the editor
 
-1. Keep a backup of your original calibration. Choose **Import ADY**, drop an
-   `.ady` file onto the editor, or choose **Load Example** to explore the interface.
+1. Choose **Import ADY**, drop an `.ady` file onto the editor, or choose
+   **Load Example** to explore the interface.
 2. Select a channel and edit its settings or target curve.
 3. In the target-point list, click **Save** to apply your edits. If you change
    curves, load another file, or move a graph point with a draft open, the editor
-   asks whether to discard it. Export asks whether to use the last applied
-   points and keep the draft open.
+   asks whether to discard it.
 4. Choose **Export** to save an `.ady` copy. Fix any highlighted invalid values
-   first. Browsers with a supported save-file picker show a save dialog; other
-   browsers download the file.
+   first.
 5. Open the exported copy in MultEQ and check the calibration before transferring
-   it to your receiver. Reopening it in this editor alone does not verify receiver
-   compatibility.
+   it to your receiver.
 
 ## 🛠️ Technology Stack
 
@@ -94,50 +91,20 @@ research/                         # Local research and release-planning material
 #### 3. Target Curve Management
 - Custom target curve creation
 - Curve point manipulation
-- Mathematical curve fitting
 
-The displayed target includes an estimated low-frequency rolloff, using the first
-measurement's FFT response to fit the cutoff candidates recovered from Android.
-Left/right speakers share the higher estimate; subwoofers use their own low-end
-reference band. Cutoffs below 40 Hz leave the target unfiltered. The estimate is
-independent of manual crossover settings and is never saved into the ADY file.
-When crossover is Auto, the graph shades up to this estimate and labels it
-"Auto crossover". The estimated value is logged to the console without
-receiver-specific rounding. A custom crossover takes precedence.
-Custom gains use quadratic interpolation in logarithmic frequency.
-The rounded base/MRC anchors and measurement processing remain approximations;
-this does not reproduce Audyssey's native DSP or generate receiver filters.
+The displayed target curve is an approximation and does not reproduce Audyssey's
+native DSP or generate receiver filters.
 
 ## Data sent by the current application
 
-The editor reads ADY files and calculates graphs locally. Its API requests do not
-upload the complete ADY file or measurement samples.
+The editor reads ADY files and calculates graphs locally.
 
-Automatic import statistics are disabled. The maintainer can re-enable them
-in a new build by setting `importStatsEnabled` to `true` in
-`src/app/app.component.ts`. Feedback and donation notifications are separate.
+Automatic import statistics are disabled.
 
 The browser stores the theme, last acknowledged release version, and export
-counter in local storage. This is not automatic saving of the edited ADY document.
-
+counter in local storage.
 
 ## 🔧 Development
-
-### HTML template formatting
-
-Tags with more than three attributes use one attribute per line (excluding
-`<svg>` tags and their child elements). Boolean attributes, Angular bindings,
-and event handlers all count as attributes. Tags with three or fewer attributes
-keep their existing layout.
-
-```html
-<input
-    [disabled]="disabled()"
-    [ngModel]="channel.customDistance"
-    matInput
-    name="customDistance"
->
-```
 
 ### Architecture
 
@@ -162,21 +129,6 @@ Handles target curve data manipulation with custom pipes for audio processing.
 - **Audyssey Interface** - File format parsing and generation
 - **Crossover Processing** - Speaker crossover analysis
 - **Background Calculator** - Web Worker for intensive computations
-
-### Release notes
-
-For each release:
-
-1. Update `version` in `package.json` (and the lockfile through npm).
-2. Add significant user-facing highlights to
-   `src/app/whats-new/release-highlights.ts`, newest version first, with an ISO
-   date (`YYYY-MM-DD`) matching the version commit. Versions with
-   only maintenance changes can be omitted from the highlights.
-3. Update `CHANGELOG.md` with detailed changes, using Git commit messages as
-   the source. Move any Unreleased entries into the appropriate version section.
-4. Run `npm run build`.
-   Check automatic opening, dismissal, and reopening through the version button
-   at `http://localhost:4200`.
 
 ## 📊 Data Visualization
 
