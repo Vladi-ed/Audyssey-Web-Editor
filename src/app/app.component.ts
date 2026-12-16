@@ -537,11 +537,11 @@ export class AppComponent implements OnDestroy {
                 color: crossoverBandFill,
                 label: {
                     text: 'Disabled',
-                    // align: 'right',
-                    // textAlign: 'right',
-                    // x: -6,
-                    y: 50,
-                    style: { color: bandLabelColor }
+                    align: 'right',
+                    textAlign: 'right',
+                    x: -6,
+                    y: 44,
+                    style: { color: bandLabelColor, fontSize: '11px', textOverflow: 'none', whiteSpace: 'nowrap' }
                 }
             });
         }
@@ -559,8 +559,8 @@ export class AppComponent implements OnDestroy {
                 color: crossoverBandFill,
                 label: {
                     text: customCrossover ? 'Crossover' : 'Auto crossover',
-                    y: 50,
-                    style: { color: bandLabelColor }
+                    y: 44,
+                    style: { color: bandLabelColor, fontSize: '11px', textOverflow: 'none', whiteSpace: 'nowrap' }
                 }
             });
         }

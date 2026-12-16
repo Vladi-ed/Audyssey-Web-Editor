@@ -217,3 +217,36 @@
     background: light-dark(#1d43a6, #79b8ff);
     border-color: light-dark(#1d43a6, #79b8ff);
 }
+
+@media (max-width: 560px) {
+    .release-header,
+    .release-history,
+    .release-footer,
+    .announcement-header,
+    .announcement-content {
+        padding-inline: 16px;
+    }
+
+    .release {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    .release-version {
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 4px 10px;
+        border-right: 0;
+        padding-right: 0;
+    }
+
+    .release-version time,
+    .current-label {
+        margin-top: 0;
+    }
+
+    .release-footer {
+        justify-content: center;
+    }
+}

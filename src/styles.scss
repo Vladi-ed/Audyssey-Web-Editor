@@ -84,6 +84,7 @@ $dark-theme: mat.m2-define-dark-theme((
 }
 
 html {
+    min-height: 100%;
     background-color: var(--ady-bg);
 }
 
@@ -92,6 +93,8 @@ html[data-theme='dark'] {
 }
 
 body {
+    min-height: 100vh;
+    min-height: 100dvh;
     margin: 0;
     font-family: var(--ady-font), sans-serif;
     font-size: var(--ady-text-body);
@@ -507,6 +510,18 @@ body {
 .highcharts-root {
     font-family: var(--ady-font), sans-serif !important;
     font-variant-numeric: tabular-nums;
+}
+
+.highcharts-contextmenu {
+    max-width: calc(100vw - 24px);
+    box-sizing: border-box;
+}
+
+@media (max-width: 680px) {
+    .highcharts-contextmenu {
+        left: auto !important;
+        right: 8px !important;
+    }
 }
 
 .about-footer {

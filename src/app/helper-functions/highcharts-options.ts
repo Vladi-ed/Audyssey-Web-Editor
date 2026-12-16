@@ -11,29 +11,43 @@ export const initOptions: Options = {
         style: { opacity: 0.45 },
     },
     responsive: {
-        rules: [{
-            chartOptions: {
-                chart: {
-                    spacingLeft: 0,
-                    spacingRight: 0,
-                    spacingTop: 0,
-                    spacingBottom: 4,
-                    marginLeft: 0,
-                    marginRight: 0,
-                    marginTop: -1,
+        rules: [
+            {
+                condition: { maxWidth: 640 },
+                chartOptions: {
+                    chart: {
+                        spacingLeft: 4,
+                        spacingRight: 8,
+                    },
+                    yAxis: {
+                        title: { text: '' },
+                    },
                 },
-                subtitle: { text: '' },
-                xAxis: {
-                    title: { margin: 6 },
-                },
-                yAxis: {
-                    enabled: false,
-                    labels: { enabled: false },
-                    title: { text: '' }
-                }
             },
-            condition: { maxWidth: 640 }
-        }]
+            {
+                condition: { maxWidth: 395 },
+                chartOptions: {
+                    chart: {
+                        spacingLeft: 0,
+                        spacingRight: 0,
+                        spacingTop: 0,
+                        spacingBottom: 4,
+                        marginLeft: 0,
+                        marginRight: 0,
+                        marginTop: -1,
+                    },
+                    subtitle: { text: '' },
+                    xAxis: {
+                        title: { margin: 6 },
+                    },
+                    yAxis: {
+                        enabled: false,
+                        labels: { enabled: false },
+                        title: { text: '' },
+                    },
+                },
+            },
+        ],
     },
     chart: {
         animation: true,
