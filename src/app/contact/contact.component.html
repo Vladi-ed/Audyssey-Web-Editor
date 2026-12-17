@@ -3,12 +3,6 @@
 </header>
 
 <mat-dialog-content class="contact-content">
-    <mat-radio-group [(ngModel)]="type" aria-label="Request type" class="contact-type-group">
-        <mat-radio-button value="question">Question</mat-radio-button>
-        <mat-radio-button value="feature">Feature request</mat-radio-button>
-        <mat-radio-button value="bug">Bug report</mat-radio-button>
-    </mat-radio-group>
-
     <mat-form-field appearance="outline" subscriptSizing="dynamic">
         <mat-label>Message</mat-label>
         <textarea

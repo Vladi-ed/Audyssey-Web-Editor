@@ -5,7 +5,6 @@ import { ErrorStateMatcher } from '@angular/material/core';
 import { MAT_DIALOG_DATA, MatDialogActions, MatDialogClose, MatDialogContent, MatDialogRef } from '@angular/material/dialog';
 import { MatError, MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
-import { MatRadioButton, MatRadioGroup } from '@angular/material/radio';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTooltip } from '@angular/material/tooltip';
 
@@ -15,8 +14,6 @@ export interface ContactDialogData {
     channels?: string[];
     appVersion: string;
 }
-
-type ContactType = 'question' | 'feature' | 'bug';
 
 @Component({
     selector: 'app-contact',
@@ -30,8 +27,6 @@ type ContactType = 'question' | 'feature' | 'bug';
         MatFormField,
         MatInput,
         MatLabel,
-        MatRadioButton,
-        MatRadioGroup,
         MatTooltip,
     ],
     templateUrl: './contact.component.html',
@@ -46,7 +41,6 @@ export class ContactComponent {
     readonly maxMessageLength = 3800;
     readonly hasAdyData = Boolean(this.data.model || this.data.channels?.length);
 
-    type: ContactType = 'question';
     message = '';
     contact = '';
     sendStats = this.hasAdyData;
@@ -75,7 +69,6 @@ export class ContactComponent {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    type: this.type,
                     message: trimmedMessage,
                     contact: this.contact.trim() || undefined,
                     stats: this.hasAdyData && this.sendStats ? {
