@@ -4,6 +4,7 @@ import {
     computed,
     effect,
     inject,
+    input,
     model,
     signal,
     untracked,
@@ -14,10 +15,12 @@ import { FormsModule } from '@angular/forms';
 import { MatFormField, MatLabel } from '@angular/material/form-field';
 import { PointsConverterPipe } from './points-converter.pipe';
 import { MatInput } from '@angular/material/input';
-import { MatRipple } from '@angular/material/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatOption, MatRipple } from '@angular/material/core';
+import { MatSelect } from '@angular/material/select';
 import { MatTooltip } from '@angular/material/tooltip';
 import { prepareTargetCurvePointsForSave } from '../helper-functions/target-curve-boundaries';
+import { getPresetPoints, targetCurvePresets } from './target-curve-presets';
 
 @Component({
     selector: 'app-target-curve-points',
@@ -34,12 +37,18 @@ import { prepareTargetCurvePointsForSave } from '../helper-functions/target-curv
         CdkVirtualScrollViewport,
         CdkVirtualForOf,
         CdkFixedSizeVirtualScroll,
-        MatTooltip
+        MatTooltip,
+        MatSelect,
+        MatOption
     ]
 })
 export class TargetCurvePointsComponent {
     private snackBar = inject(MatSnackBar);
     curvePoints = model.required<string[]>();
+    curveType = input<1 | 2>();
+    isSubwoofer = input(false);
+    readonly presets = targetCurvePresets;
+    selectedPreset = this.presets[0];
 
     localPoints: string[] = [];
     showSaveBtn = false;
@@ -59,6 +68,14 @@ export class TargetCurvePointsComponent {
                 this.rowErrors.set([]);
             });
         });
+    }
+
+    loadPreset() {
+        if (this.isSubwoofer() || !this.presets.includes(this.selectedPreset)) return;
+        this.localPoints = getPresetPoints(this.selectedPreset, this.curveType());
+        this.rowErrors.set(this.localPoints.map(point => this.validatePoint(point)));
+        this.save();
+        this.scrollViewport?.scrollToIndex(0);
     }
 
     fieldErrorStateMatcher(index: number, field: 'frequency' | 'gain') {
@@ -153,7 +170,9 @@ export class TargetCurvePointsComponent {
             errors.frequency = 'Enter a frequency from 20 to 20,000 Hz.';
         }
         const decimalGain = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
-        if (!decimalGain.test(gain) || !Number.isFinite(Number(gain)) || Number(gain) < -12 || Number(gain) > 12) {
+        if (!decimalGain.test(gain) || !Number.isFinite(Number(gain))) {
+            errors.gain = 'Enter a finite gain in dB.';
+        } else if (Number(gain) < -12 || Number(gain) > 12) {
             errors.gain = 'Enter a gain from −12 to 12 dB.';
         }
         return Object.keys(errors).length ? errors : undefined;

@@ -308,10 +308,11 @@ export class AppComponent implements OnDestroy {
                         if (this.isLoading || !selectedChannel || typeof y !== 'number') return false;
                         const baseline = getBaseCurveValue(draggedPointX,
                             this.audysseyData.enTargetCurveType, selectedChannel.midrangeCompensation, this.selectedChannelCutoff);
+                        const offset = Math.max(-12, Math.min(12, y - baseline));
                         const points = selectedChannel.customTargetCurvePoints.map(point => {
                             const frequency = Number.parseFloat(point.substring(1));
                             return Math.abs(frequency - draggedPointX) < 0.01
-                                ? `{${frequency}, ${Math.max(-12, Math.min(12, y - baseline))}}` : point;
+                                ? `{${frequency}, ${offset}}` : point;
                         });
                         const preview = this.getTargetCurveData(prepareTargetCurvePointsForSave(points));
                         chart.series[2].setData(preview.line, false, false);

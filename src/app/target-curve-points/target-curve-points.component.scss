@@ -2,6 +2,23 @@ div {
     display: flex;
 }
 
+.preset-controls {
+    flex-direction: column;
+    gap: 10px;
+
+    mat-form-field {
+        width: 100%;
+    }
+}
+
+.points-list {
+    display: block;
+    max-height: 45vh;
+    overflow-y: auto;
+    padding-top: 12px;
+    margin-bottom: 12px;
+}
+
 .virtual-scroll-container {
     height: 45vh;
     font-variant-numeric: tabular-nums;
