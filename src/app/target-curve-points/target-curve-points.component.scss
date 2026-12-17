@@ -19,25 +19,6 @@ div {
     margin-bottom: 12px;
 }
 
-.virtual-scroll-container {
-    height: 45vh;
-    font-variant-numeric: tabular-nums;
-
-    input {
-        width: 100%;
-        color: var(--ady-text);
-        //font-variant-numeric: tabular-nums;
-        background: var(--ady-surface-subtle);
-        border: 1px solid var(--ady-border);
-        border-radius: 4px;
-        padding: 2px 6px;
-    }
-
-    button {
-        height: 25px;
-    }
-}
-
 .container {
     display: flex;
     flex-direction: column;

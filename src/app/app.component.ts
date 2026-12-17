@@ -628,7 +628,7 @@ export class AppComponent implements OnDestroy {
 
         this.updateSubwooferSeries(selectedChannel);
         const target = this.getTargetCurveData();
-        this.chartOptions.series![2] = { ...this.chartOptions.series![2], type: target.type, data: target.line };
+        this.chartOptions.series![2] = { ...this.chartOptions.series![2], type: 'spline', data: target.line };
         this.chartOptions.series![3] = { ...this.chartOptions.series![3], type: 'scatter', data: target.handles };
         this.chartObj?.update(this.chartOptions, true);
     }
@@ -660,35 +660,20 @@ export class AppComponent implements OnDestroy {
 
     updateTargetCurve() {
         const target = this.getTargetCurveData();
-        this.chartOptions.series![2] = { ...this.chartOptions.series![2], type: target.type, data: target.line };
+        this.chartOptions.series![2] = { ...this.chartOptions.series![2], type: 'spline', data: target.line };
         this.chartOptions.series![3] = { ...this.chartOptions.series![3], type: 'scatter', data: target.handles };
-        const targetCurve = this.chartObj?.series[2];
-        if (targetCurve && targetCurve.type !== target.type) {
-            targetCurve.update({ type: target.type }, false);
-        }
         this.chartObj?.series[2].setData(target.line, false, false);
         this.chartObj?.series[3].setData(target.handles, false, false);
         this.chartObj?.redraw(false);
     }
 
     private getTargetCurveData(customPoints?: string[]): {
-        type: 'spline' | 'line';
         line: [number, number][];
         handles: Highcharts.PointOptionsObject[];
     } {
         const selectedChannel = this.selectedChannel;
-        if (!selectedChannel) return { type: 'spline', line: [], handles: [] };
+        if (!selectedChannel) return { line: [], handles: [] };
 
-        if (selectedChannel.customTargetCurvePoints && selectedChannel.customTargetCurvePoints.length > 1000) {
-            return {
-                type: 'line',
-                line: selectedChannel.customTargetCurvePoints.map(point => {
-                    const coordinates = point.replace(/[{}]/g, '').split(',');
-                    return [Number.parseFloat(coordinates[0]), Number.parseFloat(coordinates[1])];
-                }),
-                handles: [],
-            };
-        }
         const points = calculateTargetCurve(
             this.audysseyData.enTargetCurveType,
             selectedChannel.midrangeCompensation,
@@ -697,7 +682,6 @@ export class AppComponent implements OnDestroy {
             this.selectedChannelCutoff
         );
         return {
-            type: 'spline',
             line: points.map(point => [Number(point.x), point.y!]),
             handles: points.filter(point => point.dragDrop?.draggableY),
         };

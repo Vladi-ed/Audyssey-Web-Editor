@@ -265,7 +265,7 @@ main {
 highcharts-chart {
     display: block;
     width: 100%;
-    height: var(--chart-height, 470px);
+    height: var(--chart-height, 467px);
     min-height: 260px;
 }
 
@@ -273,24 +273,38 @@ highcharts-chart {
     display: grid;
     place-content: center;
     width: 96px;
-    height: 28px;
+    height: 10px;
     margin: -6px auto -4px;
     position: relative;
     border-radius: 6px;
-    color: var(--ady-text-muted);
+    color: var(--ady-border-strong);
     cursor: ns-resize;
     touch-action: none;
     user-select: none;
+    outline: none;
 
     &::before {
         content: '';
-        width: 36px;
-        border-top: 7px double;
+        width: 40px;
+        height: 4px;
+        border-radius: 999px;
+        background-color: currentColor;
+        transition:
+            width 200ms var(--ady-ease),
+            background-color 160ms var(--ady-ease),
+            box-shadow 160ms var(--ady-ease);
     }
 
-    &:is(:hover, :focus-visible, :active) {
+    &:is(:hover, :active, :focus-visible) {
         color: var(--ady-accent);
-        background: var(--ady-accent-tint);
+
+        &::before {
+            width: 56px;
+        }
+    }
+
+    &:focus-visible::before {
+        box-shadow: 0 0 0 4px var(--ady-accent-tint);
     }
 }
 

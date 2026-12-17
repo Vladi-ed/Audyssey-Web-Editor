@@ -1,5 +1,6 @@
 import type { DetectedChannel } from '../interfaces/detected-channel';
 import { normalizeCorrectionLimit } from './channel-settings';
+import { maxTargetCurvePoints } from './target-curve-boundaries';
 
 function numericValue(value: unknown): number | undefined {
     if (typeof value !== 'number' && typeof value !== 'string') return undefined;
@@ -45,6 +46,9 @@ export function normalizeAdyChannels(channels: DetectedChannel[]): void {
             if (channel.channelReport[property] == null) delete channel.channelReport[property];
         }
         channel.customTargetCurvePoints ??= [];
+        if (channel.customTargetCurvePoints.length > maxTargetCurvePoints) {
+            throw new Error(`Invalid .ady file: a target curve can have at most ${maxTargetCurvePoints} points.`);
+        }
         channel.responseData ??= {};
         for (const [measurement, samples] of Object.entries(channel.responseData)) {
             channel.responseData[measurement] = numericArray(samples, `responseData.${measurement}`);

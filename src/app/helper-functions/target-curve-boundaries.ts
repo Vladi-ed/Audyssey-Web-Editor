@@ -1,3 +1,6 @@
+// The editor shows every point as a form row, so keep curves small.
+export const maxTargetCurvePoints = 100;
+
 // Match Original app half-octave margin, including its strict comparisons.
 export function getTargetCurveBoundaryPoints(frequencies: readonly number[]): { x: number; y: number }[] {
     const boundaries = [];

@@ -7,10 +7,8 @@ import {
     input,
     model,
     signal,
-    untracked,
-    ViewChild
+    untracked
 } from '@angular/core';
-import { CdkFixedSizeVirtualScroll, CdkVirtualForOf, CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { FormsModule } from '@angular/forms';
 import { MatError, MatFormField, MatLabel } from '@angular/material/form-field';
 import { PointsConverterPipe } from './points-converter.pipe';
@@ -19,8 +17,13 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatOption, MatRipple } from '@angular/material/core';
 import { MatSelect } from '@angular/material/select';
 import { MatTooltip } from '@angular/material/tooltip';
-import { prepareTargetCurvePointsForSave } from '../helper-functions/target-curve-boundaries';
+import { maxTargetCurvePoints, prepareTargetCurvePointsForSave } from '../helper-functions/target-curve-boundaries';
 import { getPresetPoints, TargetCurvePreset, targetCurvePresets } from './target-curve-presets';
+
+type PointErrors = { frequency?: string; gain?: string };
+
+const pointPattern = /^\{([^,]*),([^}]*)}$/;
+const frequencyPattern = /^(?:([2-9]\d|[1-9]\d{2,3}|1\d{4})(\.\d+)?|20000(\.0+)?)$/;
 
 @Component({
     selector: 'app-target-curve-points',
@@ -35,9 +38,6 @@ import { getPresetPoints, TargetCurvePreset, targetCurvePresets } from './target
         MatInput,
         MatLabel,
         MatRipple,
-        CdkVirtualScrollViewport,
-        CdkVirtualForOf,
-        CdkFixedSizeVirtualScroll,
         MatTooltip,
         MatSelect,
         MatOption
@@ -49,16 +49,13 @@ export class TargetCurvePointsComponent {
     curveType = input<1 | 2>();
     isSubwoofer = input(false);
     readonly presets = targetCurvePresets;
+    readonly maxPoints = maxTargetCurvePoints;
     selectedPreset?: TargetCurvePreset;
 
     localPoints: string[] = [];
     showSaveBtn = false;
-    rowErrors = signal<({ frequency?: string; gain?: string; raw?: string } | undefined)[]>([]);
+    rowErrors = signal<(PointErrors | undefined)[]>([]);
     hasInvalidEdits = computed(() => this.rowErrors().some(error => !!error));
-    hasRawPointErrors = computed(() => this.rowErrors().some(error => !!error?.raw));
-    frequencyPattern = String.raw`^(?:([2-9]\d|[1-9]\d{2,3}|1\d{4})(\.\d+)?|20000(\.0+)?)$`;
-    @ViewChild(CdkVirtualScrollViewport)
-    scrollViewport: CdkVirtualScrollViewport | undefined;
 
     constructor() {
         effect(() => {
@@ -78,7 +75,6 @@ export class TargetCurvePointsComponent {
         this.localPoints = getPresetPoints(preset, this.curveType());
         this.rowErrors.set(this.localPoints.map(point => this.validatePoint(point)));
         this.markEdited(preset);
-        this.scrollViewport?.scrollToIndex(0);
     }
 
     private markEdited(preset?: TargetCurvePreset) {
@@ -98,10 +94,10 @@ export class TargetCurvePointsComponent {
     }
 
     addPoint() {
+        if (this.localPoints.length >= this.maxPoints) return;
         const lastPoint = this.localPoints.at(-1);
         if (lastPoint) {
             this.localPoints = [...this.localPoints, '{20000, 0}']; // need to create a new array for change detection
-            this.scrollViewport?.scrollTo({ bottom: -25, behavior: 'smooth' });
         } else {
             this.localPoints = ['{, 0}'];
         }
@@ -137,7 +133,11 @@ export class TargetCurvePointsComponent {
             const newPointsStr = sessionStorage.getItem('target curve points');
             if (newPointsStr) {
                 const newPoints = JSON.parse(newPointsStr);
-                if (Array.isArray(newPoints) && newPoints.every(point => typeof point === 'string')) {
+                if (!Array.isArray(newPoints) || !newPoints.every(point => typeof point === 'string')) {
+                    this.snackBar.open('Copied points are invalid.', 'Dismiss', { duration: 2500 });
+                } else if (newPoints.length > this.maxPoints) {
+                    this.snackBar.open(`Cannot paste more than ${this.maxPoints} points.`, 'Dismiss', { duration: 2500 });
+                } else {
                     this.localPoints = newPoints;
                     this.rowErrors.set(newPoints.map(point => this.validatePoint(point)));
                     this.markEdited();
@@ -151,13 +151,7 @@ export class TargetCurvePointsComponent {
         }
     }
 
-    changeItemString(point: string, index: number) {
-        this.localPoints[index] = point;
-        this.setRowError(index, this.validatePoint(point));
-        this.markEdited();
-    }
-
-    private setRowError(index: number, error: ReturnType<TargetCurvePointsComponent['validatePoint']>) {
+    private setRowError(index: number, error: PointErrors | undefined) {
         this.rowErrors.update(errors => {
             const updated = [...errors];
             updated[index] = error;
@@ -165,14 +159,18 @@ export class TargetCurvePointsComponent {
         });
     }
 
-    private validatePoint(point: string) {
-        const match = /^\{([^,]*),([^}]*)}$/.exec(point);
-        if (!match) return { raw: 'Use {frequency, gain}, for example {1000, -2.5}.' };
+    private validatePoint(point: string): PointErrors | undefined {
+        const match = pointPattern.exec(point);
+        if (!match) {
+            // Mark both fields, since a malformed point has no reliable frequency or gain.
+            const message = 'Use {frequency, gain}, for example {1000, -2.5}.';
+            return { frequency: message, gain: message };
+        }
 
         const frequency = match[1].trim();
         const gain = match[2].trim();
-        const errors: { frequency?: string; gain?: string; raw?: string } = {};
-        if (!new RegExp(this.frequencyPattern).test(frequency)) {
+        const errors: PointErrors = {};
+        if (!frequencyPattern.test(frequency)) {
             errors.frequency = 'Enter a frequency from 20 to 20,000 Hz.';
         }
         const decimalGain = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
