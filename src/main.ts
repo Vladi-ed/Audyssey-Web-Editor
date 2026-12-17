@@ -8,7 +8,7 @@ import { initOptions } from './app/helper-functions/highcharts-options';
 bootstrapApplication(AppComponent, {
     providers: [
         provideBrowserGlobalErrorListeners(),
-        { provide: MAT_SNACK_BAR_DEFAULT_OPTIONS, useValue: { verticalPosition: 'top' } },
+        { provide: MAT_SNACK_BAR_DEFAULT_OPTIONS, useValue: { verticalPosition: 'top', duration: 5000 } },
         provideHighcharts({
             instance: () => import('highcharts/esm/highcharts').then(module => module.default),
             modules: () => [

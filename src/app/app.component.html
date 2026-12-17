@@ -302,14 +302,12 @@
                         aria-valuemin="260"
                         aria-valuemax="2000"
                         [attr.aria-valuenow]="chartHeight"
-                        title="Drag or use ↑ and ↓ to resize. Double-click to reset."
+                        title="Drag or use ↑ and ↓ to resize."
                         (pointerdown)="startChartResize($event)"
                         (pointermove)="resizeChart($event)"
                         (lostpointercapture)="endChartResize($event)"
                         (keydown.arrowup)="setChartHeight(chartHeight - 20); $event.preventDefault()"
                         (keydown.arrowdown)="setChartHeight(chartHeight + 20); $event.preventDefault()"
-                        (keydown.enter)="setChartHeight()"
-                        (dblclick)="setChartHeight()"
                     ></div>
                 }
             }
