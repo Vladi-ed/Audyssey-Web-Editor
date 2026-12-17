@@ -557,6 +557,15 @@ body {
     border-bottom: 1px solid var(--ady-border);
 }
 
+.tooltip-values {
+    font-variant-numeric: tabular-nums;
+    line-height: 1.5;
+
+    span {
+        font-size: 14px;
+    }
+}
+
 .draggable-cursor {
     cursor: ns-resize;
 }

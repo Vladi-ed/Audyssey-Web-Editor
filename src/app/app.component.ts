@@ -5,7 +5,13 @@ import { decodeChannelName } from './helper-functions/decode-channel-name';
 
 import type Highcharts from 'highcharts/esm/highcharts';
 import { HighchartsChartComponent } from 'highcharts-angular';
-import { darkChartTheme, lightChartTheme, seriesOptions } from './helper-functions/highcharts-options';
+import {
+    chartFrequencyRange,
+    getChartMotionOptions,
+    getChartTheme,
+    getPlotBandStyle,
+    seriesOptions,
+} from './helper-functions/highcharts-options';
 import { tooltipOptions } from './helper-functions/material-options';
 import { decodeCrossover } from './helper-functions/decode-crossover';
 import { exportFile } from './helper-functions/export-file';
@@ -26,7 +32,7 @@ import { ChannelInfoComponent } from './channel-info/channel-info.component';
 import { TargetCurvePointsComponent } from './target-curve-points/target-curve-points.component';
 import { DOCUMENT } from '@angular/common';
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 import { DecodeEqTypePipe } from './helper-functions/decode-eq-type.pipe';
 import { MAT_TOOLTIP_DEFAULT_OPTIONS, MatTooltip } from '@angular/material/tooltip';
@@ -96,6 +102,14 @@ export class AppComponent implements OnDestroy {
             // Keep the default theme when browser storage is unavailable.
         }
         this.syncColorScheme();
+
+        this.breakpointObserver.observe('(prefers-reduced-motion: reduce)')
+            .pipe(takeUntilDestroyed())
+            .subscribe(({ matches }) => {
+                const motion = getChartMotionOptions(matches);
+                Object.assign(this.chartOptions, motion);
+                this.chartObj?.update(motion, true, false, false);
+            });
 
         effect(() => {
             this.isMobileLayout();
@@ -235,8 +249,9 @@ export class AppComponent implements OnDestroy {
         return resolveCorrectionChannel(this.selectedChannelRaw, this.audysseyData.detectedChannels, this.audysseyData.subwooferMode);
     }
 
-    private get selectedChannelCutoff(): number {
-        return this.targetCurveCutoffs.get(this.selectedChannel?.enChannelType ?? -1) ?? 0;
+    private getChannelCutoff(channel: DetectedChannel | undefined): number {
+        if (!channel) return 0;
+        return this.targetCurveCutoffs.get(channel.enChannelType) ?? 0;
     }
 
     get correctionChannels(): DetectedChannel[] {
@@ -337,14 +352,14 @@ export class AppComponent implements OnDestroy {
                         const y = values?.['y'];
                         if (this.isLoading || !selectedChannel || typeof y !== 'number') return false;
                         const baseline = getBaseCurveValue(draggedPointX,
-                            this.audysseyData.enTargetCurveType, selectedChannel.midrangeCompensation, this.selectedChannelCutoff);
+                            this.audysseyData.enTargetCurveType, selectedChannel.midrangeCompensation, this.getChannelCutoff(selectedChannel));
                         const offset = Math.max(-12, Math.min(12, y - baseline));
                         const points = selectedChannel.customTargetCurvePoints.map(point => {
                             const { frequency } = parseTargetCurvePoint(point);
                             return Math.abs(frequency - draggedPointX) < 0.01
                                 ? formatTargetCurvePoint(frequency, offset) : point;
                         });
-                        const preview = this.getTargetCurveData(prepareTargetCurvePointsForSave(points));
+                        const preview = this.getTargetCurveData(selectedChannel, prepareTargetCurvePointsForSave(points));
                         chart.series[2].setData(preview.line, false, false);
                         return true;
                     },
@@ -362,7 +377,7 @@ export class AppComponent implements OnDestroy {
                             x,
                             this.audysseyData.enTargetCurveType,
                             selectedChannel.midrangeCompensation,
-                            this.selectedChannelCutoff
+                            this.getChannelCutoff(selectedChannel)
                         );
 
                         let newOffset = absY - baseVal;
@@ -445,67 +460,20 @@ export class AppComponent implements OnDestroy {
         this.document.querySelector('meta[name="theme-color"]')
             ?.setAttribute('content', this.darkThemeEnabled ? '#020916' : '#dfe4ec');
         this.applyChartTheme();
-        if (this.selectedChannel) this.updateChart();
         this.cdr.markForCheck();
     }
 
     private applyChartTheme() {
-        const isMobile = this.isMobileLayout();
-        const targetColor = this.darkThemeEnabled ? '#a77bff' : '#2553c7';
-        const handleStroke = this.darkThemeEnabled ? '#f3edff' : '#ffffff';
-        const measuredZones = this.darkThemeEnabled
-            ? [
-                { value: -10, color: '#f5a65b' },
-                { value: 5, color: '#5ec962' },
-                { value: 10, color: '#f09c4d' },
-                { value: 20, color: '#ff5c5c' },
-                { color: '#e04848' }
-            ]
-            : [
-                { value: -10, color: '#f79d5c' },
-                { value: 5, color: '#719f20' },
-                { value: 10, color: '#d98f52' },
-                { value: 20, color: '#ff0000' },
-                { color: '#c93737' }
-            ];
-        const seriesThemes = [
-            {
-                color: this.darkThemeEnabled ? '#5ec962' : '#719f20',
-                lineWidth: this.darkThemeEnabled ? 1.5 : 1,
-                zoneAxis: 'y',
-                zones: measuredZones,
-            },
-            {
-                color: this.darkThemeEnabled ? '#ffbd54' : '#6b7280',
-                lineWidth: this.darkThemeEnabled ? 1.5 : 1.2,
-            },
-            {
-                color: targetColor,
-            },
-            {
-                color: targetColor,
-                marker: {
-                    lineWidth: isMobile ? 2 : 1.4,
-                    lineColor: handleStroke,
-                    fillColor: targetColor,
-                    radius: isMobile ? 9 : 6,
-                    symbol: 'circle',
-                    states: {
-                        hover: {
-                            radiusPlus: 2,
-                        },
-                    },
-                },
-            },
-        ];
+        const theme = getChartTheme(this.darkThemeEnabled, this.isMobileLayout());
 
         // Keep the saved options themed too, so later data updates retain the colors.
-        this.chartOptions.series = this.chartOptions.series?.map((series, index) => ({
-            ...series,
-            ...seriesThemes[index],
+        this.chartOptions.series = this.chartOptions.series?.map((options, index) => ({
+            ...options,
+            ...theme.series[index],
         })) as Highcharts.SeriesOptionsType[];
-        this.chartObj?.update(this.darkThemeEnabled ? darkChartTheme : lightChartTheme, false);
-        this.chartObj?.update({ series: seriesThemes as Highcharts.SeriesOptionsType[] }, true);
+        // Plot band colors depend on the theme, so rebuild the x-axis bands with it.
+        this.chartOptions.xAxis = this.getChartXAxis(this.selectedChannel);
+        this.chartObj?.update({ ...theme, xAxis: { ...theme.xAxis, ...this.chartOptions.xAxis } });
     }
 
     async onUpload(files: FileList | null) {
@@ -546,17 +514,58 @@ export class AppComponent implements OnDestroy {
         this.fileLoader.destroy();
     }
 
+    private getChartXAxis(selectedChannel: DetectedChannel | undefined): Highcharts.XAxisOptions {
+        const xAxisBands: Highcharts.XAxisPlotBandsOptions[] = [];
+        const band = getPlotBandStyle(this.darkThemeEnabled);
+
+        if (selectedChannel?.frequencyRangeRolloff && selectedChannel.frequencyRangeRolloff < 20000) {
+            xAxisBands.push({
+                from: selectedChannel.frequencyRangeRolloff,
+                to: chartFrequencyRange.max,
+                color: band.color,
+                label: {
+                    text: 'Disabled',
+                    align: 'right',
+                    textAlign: 'right',
+                    x: -6,
+                    y: 44,
+                    style: band.labelStyle
+                }
+            });
+        }
+
+        const customCrossover = selectedChannel?.customCrossover;
+        const crossoverFrequency = customCrossover ? decodeCrossover(customCrossover) : this.getChannelCutoff(selectedChannel);
+        if (selectedChannel &&
+            !this.isSubwoofer(selectedChannel) &&
+            customCrossover !== 'F' &&
+            customCrossover !== 'U' &&
+            crossoverFrequency > 0 &&
+            this.chartLogarithmicScale) {
+            xAxisBands.push({
+                from: chartFrequencyRange.min,
+                to: crossoverFrequency,
+                color: band.color,
+                label: {
+                    text: customCrossover ? 'Crossover' : 'Auto crossover',
+                    y: 44,
+                    style: band.labelStyle
+                }
+            });
+        }
+
+        return {
+            ...chartFrequencyRange,
+            type: this.chartLogarithmicScale ? 'logarithmic' : 'linear',
+            plotBands: xAxisBands,
+        };
+    }
+
     updateChart() {
         const selectedChannel = this.selectedChannel;
-        const XMin = 11, XMax = 24000;
+        this.chartOptions.xAxis = this.getChartXAxis(selectedChannel);
 
         if (!selectedChannel) {
-            this.chartOptions.xAxis = {
-                min: XMin,
-                max: XMax,
-                type: this.chartLogarithmicScale ? 'logarithmic' : 'linear',
-                plotBands: []
-            };
             this.chartOptions.series = this.chartOptions.series?.map(
                 series => ({ ...series, data: [] })
             ) as Highcharts.SeriesOptionsType[];
@@ -565,53 +574,7 @@ export class AppComponent implements OnDestroy {
             return;
         }
 
-        const xAxisBands: Highcharts.XAxisPlotBandsOptions[] = [];
         const selectedChannelName = this.correctionChannelName(selectedChannel);
-        const bandLabelColor = this.darkThemeEnabled ? '#9baac1' : '#525b68';
-        const crossoverBandFill = this.darkThemeEnabled ? 'rgba(155, 170, 193, 0.07)' : 'rgba(20, 24, 31, 0.05)';
-
-        if (selectedChannel.frequencyRangeRolloff && selectedChannel.frequencyRangeRolloff < 20000) {
-            xAxisBands.push({
-                from: selectedChannel.frequencyRangeRolloff,
-                to: XMax,
-                color: crossoverBandFill,
-                label: {
-                    text: 'Disabled',
-                    align: 'right',
-                    textAlign: 'right',
-                    x: -6,
-                    y: 44,
-                    style: { color: bandLabelColor, fontSize: '11px', textOverflow: 'none', whiteSpace: 'nowrap' }
-                }
-            });
-        }
-
-        const customCrossover = selectedChannel.customCrossover;
-        const crossoverFrequency = customCrossover ? decodeCrossover(customCrossover) : this.selectedChannelCutoff;
-        if (!this.isSubwoofer(selectedChannel) &&
-            customCrossover !== 'F' &&
-            customCrossover !== 'U' &&
-            crossoverFrequency > 0 &&
-            this.chartLogarithmicScale) {
-            xAxisBands.push({
-                from: XMin,
-                to: crossoverFrequency,
-                color: crossoverBandFill,
-                label: {
-                    text: customCrossover ? 'Crossover' : 'Auto crossover',
-                    y: 44,
-                    style: { color: bandLabelColor, fontSize: '11px', textOverflow: 'none', whiteSpace: 'nowrap' }
-                }
-            });
-        }
-
-        this.chartOptions.xAxis = {
-            min: XMin,
-            max: XMax,
-            type: this.chartLogarithmicScale ? 'logarithmic' : 'linear',
-            plotBands: xAxisBands
-        };
-
         const channelGraphData = this.calculatedChannelsData?.get(selectedChannel.enChannelType);
         const showAverage = this.averageMeasurementsEnabled && (channelGraphData?.measurementCount ?? 0) > 1;
         const selectedChannelData = (showAverage ? channelGraphData?.average : channelGraphData?.first) ?? [];
@@ -625,7 +588,7 @@ export class AppComponent implements OnDestroy {
         };
 
         this.updateSubwooferSeries(selectedChannel);
-        this.setTargetSeriesOptions();
+        this.setTargetSeriesOptions(selectedChannel);
         this.chartObj?.update(this.chartOptions, true);
     }
 
@@ -655,25 +618,24 @@ export class AppComponent implements OnDestroy {
     }
 
     updateTargetCurve() {
-        const target = this.setTargetSeriesOptions();
+        const target = this.setTargetSeriesOptions(this.selectedChannel);
         this.chartObj?.series[2].setData(target.line, false, false);
         this.chartObj?.series[3].setData(target.handles, false, false);
         this.chartObj?.redraw(false);
     }
 
     // Keep chartOptions in sync, so later full chart updates do not restore an old target curve.
-    private setTargetSeriesOptions() {
-        const target = this.getTargetCurveData();
+    private setTargetSeriesOptions(selectedChannel: DetectedChannel | undefined) {
+        const target = this.getTargetCurveData(selectedChannel);
         this.chartOptions.series![2] = { ...this.chartOptions.series![2], type: 'spline', data: target.line };
         this.chartOptions.series![3] = { ...this.chartOptions.series![3], type: 'scatter', data: target.handles };
         return target;
     }
 
-    private getTargetCurveData(customPoints?: string[]): {
+    private getTargetCurveData(selectedChannel: DetectedChannel | undefined, customPoints?: string[]): {
         line: [number, number][];
         handles: Highcharts.PointOptionsObject[];
     } {
-        const selectedChannel = this.selectedChannel;
         if (!selectedChannel) return { line: [], handles: [] };
 
         const points = calculateTargetCurve(
@@ -681,7 +643,7 @@ export class AppComponent implements OnDestroy {
             selectedChannel.midrangeCompensation,
             customPoints ?? selectedChannel.customTargetCurvePoints,
             selectedChannel.frequencyRangeRolloff,
-            this.selectedChannelCutoff
+            this.getChannelCutoff(selectedChannel)
         );
         return {
             line: points.map(point => [Number(point.x), point.y!]),
