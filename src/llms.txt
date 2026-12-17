@@ -33,7 +33,7 @@ ADY Web Editor lets Denon and Marantz AV receiver owners inspect and customize `
 
 ## Privacy & Limitations
 
-- Calibration files are read and processed locally in the browser; automatic import statistics are disabled.
+- Calibration files are read and processed locally in the browser.
 - Only UI preferences (theme, last acknowledged release version, and export counter) are stored in browser local storage.
 - The displayed target curve is an approximation for editing and visualization and does not reproduce Audyssey's native DSP or generate receiver filters.
 - ADY Web Editor is an independent project and is not affiliated with or endorsed by Audyssey Laboratories, Denon, or Marantz.

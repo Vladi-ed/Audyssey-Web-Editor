@@ -17,7 +17,7 @@ export const releaseHighlights: ReleaseHighlights[] = [
             'Redesigned light and dark themes with unified accents, cleaner header and dialogs, and a resizable chart on desktop and tablet.',
             'Added speaker target curve presets in Target curve points, plus confirmation before discarding unapplied curve edits and Copy/Paste feedback.',
             'Added an empty-state drop zone with quick Import and Load example actions and refined tablet and mobile layouts.',
-            'Interactive help buttons in channel settings and feedback form, plus disabled automatic import statistics.',
+            'Interactive help buttons in channel settings and feedback form.',
         ],
     },
     {
