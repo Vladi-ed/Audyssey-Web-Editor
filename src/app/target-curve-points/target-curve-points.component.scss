@@ -2,13 +2,13 @@ div {
     display: flex;
 }
 
-.preset-controls {
-    flex-direction: column;
-    gap: 10px;
+.preset-select {
+    width: 100%;
+    margin-bottom: 12px;
+}
 
-    mat-form-field {
-        width: 100%;
-    }
+.panel-note {
+    margin-left: 16px;
 }
 
 .points-list {
@@ -41,7 +41,6 @@ div {
 .container {
     display: flex;
     flex-direction: column;
-    padding-top: 12px;
 }
 
 .buttons-save-container {
@@ -58,6 +57,15 @@ div {
 
 .point-row > mat-form-field:first-child {
     margin-right: 6px;
+}
+
+.point-row mat-error {
+    text-align: right;
+    font-size: 10px;
+    line-height: 1.2;
+    letter-spacing: normal;
+    margin-top: -3px;
+    margin-right: -8px;
 }
 
 .row-remove {

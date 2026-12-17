@@ -384,6 +384,12 @@ input[type='number'],
     padding: 13px 18px !important;
 }
 
+.panel-note {
+    margin: 0 0 8px;
+    color: var(--ady-text-muted);
+    font-size: var(--ady-text-sm);
+}
+
 .mat-mdc-form-field {
     width: 100%;
 }

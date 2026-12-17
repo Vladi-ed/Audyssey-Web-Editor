@@ -1,29 +1,18 @@
 @if (!isSubwoofer()) {
-    <div class="preset-controls">
-        <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <mat-label>Speaker preset</mat-label>
-            <mat-select [(value)]="selectedPreset" aria-label="Target curve preset">
-                @for (preset of presets; track preset.filename) {
-                    <mat-option [value]="preset">{{ preset.name }}</mat-option>
-                }
-            </mat-select>
-        </mat-form-field>
-        <button
-            matRipple
-            type="button"
-            class="flat-btn"
-            (click)="loadPreset()"
-            matTooltip="Apply this preset to the current correction channel and update the graph."
-        >
-            Load preset
-        </button>
-    </div>
+    <mat-form-field class="preset-select" appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Select preset</mat-label>
+        <mat-select [value]="selectedPreset" (selectionChange)="loadPreset($event.value)">
+            @for (preset of presets; track preset.filename) {
+                <mat-option [value]="preset">{{ preset.name }}</mat-option>
+            }
+        </mat-select>
+    </mat-form-field>
 }
 
 <form #pointsForm="ngForm" class="container">
-    <div matTooltip="Saving adds zero-gain endpoints at 20 Hz and 20 kHz, except when a point is within half an octave of that edge.">
-        Frequency (Hz), Gain (dB)
-    </div>
+    <p class="panel-note" matTooltip="Saving adds zero-gain endpoints at 20 Hz and 20 kHz, except when a point is within half an octave of that edge.">
+        Frequency (Hz), gain (dB)
+    </p>
     <div class="points-list">
         @if (localPoints.length < 100 && !hasRawPointErrors()) {
             @for (point of (localPoints | convertPoints); track $index) {
@@ -60,6 +49,7 @@
                             [matTooltip]="rowErrors()[$index]?.gain"
                             [errorStateMatcher]="fieldErrorStateMatcher($index, 'gain')"
                         >
+                        <mat-error>+12/-12</mat-error>
                     </mat-form-field>
 
                     <button

@@ -191,12 +191,6 @@ main {
     gap: 2px;
 }
 
-.panel-note {
-    margin: 0 0 8px;
-    color: var(--ady-text-muted);
-    font-size: var(--ady-text-sm);
-}
-
 .chart-card {
     overflow: hidden;
     min-width: 0;
@@ -271,7 +265,33 @@ main {
 highcharts-chart {
     display: block;
     width: 100%;
-    height: clamp(460px, 74vh, 840px);
+    height: var(--chart-height, 470px);
+    min-height: 260px;
+}
+
+.chart-resizer {
+    display: grid;
+    place-content: center;
+    width: 96px;
+    height: 28px;
+    margin: -6px auto -4px;
+    position: relative;
+    border-radius: 6px;
+    color: var(--ady-text-muted);
+    cursor: ns-resize;
+    touch-action: none;
+    user-select: none;
+
+    &::before {
+        content: '';
+        width: 36px;
+        border-top: 7px double;
+    }
+
+    &:is(:hover, :focus-visible, :active) {
+        color: var(--ady-accent);
+        background: var(--ady-accent-tint);
+    }
 }
 
 .chart-card.is-empty highcharts-chart {
@@ -336,11 +356,6 @@ highcharts-chart {
     margin-top: 6px;
 }
 
-highcharts-chart {
-    height: 470px;
-    min-height: 260px;
-}
-
 @media (max-width: 960px) {
     main {
         grid-template-columns: 280px minmax(0, 1fr);
@@ -380,8 +395,7 @@ highcharts-chart {
     }
 
     highcharts-chart {
-        height: 58vh;
-        min-height: 260px;
+        height: var(--chart-height, 58vh);
     }
 }
 
@@ -456,9 +470,7 @@ highcharts-chart {
     }
 
     highcharts-chart {
-        height: 58vh;
-        min-height: 260px;
-        max-height: 80vw;
+        height: var(--chart-height, min(58vh, 80vw));
     }
 
     .chart-card.is-empty highcharts-chart {

@@ -1,4 +1,4 @@
-import { afterNextRender, ChangeDetectorRef, Component, computed, DestroyRef, effect, inject, OnDestroy, viewChild } from '@angular/core';
+import { afterNextRender, ChangeDetectorRef, Component, computed, DestroyRef, effect, ElementRef, inject, OnDestroy, viewChild } from '@angular/core';
 import { AudysseyInterface } from './interfaces/audyssey-interface';
 import { DetectedChannel } from './interfaces/detected-channel';
 import { decodeChannelName } from './helper-functions/decode-channel-name';
@@ -74,6 +74,8 @@ export class AppComponent implements OnDestroy {
     hasInvalidEdits = computed(() => !!this.channelInfo()?.hasInvalidEdits()
         || !!this.targetCurvePoints()?.hasInvalidEdits());
     private chartObj?: Highcharts.Chart;
+    private chartHost = viewChild('chartHost', { read: ElementRef });
+    private chartResize?: { pointerId: number; offset: number };
     private snackBar = inject(MatSnackBar);
     private cdr = inject(ChangeDetectorRef);
     private document = inject(DOCUMENT);
@@ -291,6 +293,33 @@ export class AppComponent implements OnDestroy {
         this.updateChart();
     }
 
+    get chartHeight() {
+        return this.chartObj?.chartHeight ?? 260;
+    }
+
+    startChartResize(event: PointerEvent) {
+        if (event.button !== 0 || this.chartResize) return;
+        (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+        this.chartResize = { pointerId: event.pointerId, offset: event.pageY - this.chartHeight };
+    }
+
+    resizeChart(event: PointerEvent) {
+        if (this.chartResize?.pointerId !== event.pointerId) return;
+        this.setChartHeight(event.pageY - this.chartResize.offset);
+    }
+
+    endChartResize(event: PointerEvent) {
+        if (this.chartResize?.pointerId === event.pointerId) this.chartResize = undefined;
+    }
+
+    setChartHeight(height?: number) {
+        const host: HTMLElement | undefined = this.chartHost()?.nativeElement;
+        if (!host) return;
+        const pixels = height === undefined ? null : Math.max(260, Math.min(2000, Math.round(height)));
+        host.style.setProperty('--chart-height', pixels === null ? null : pixels + 'px');
+        this.chartObj?.reflow();
+    }
+
     chartCallback: Highcharts.ChartCallbackFunction = (chart) => {
         let draggedPointX: number;
         // draggable point series
@@ -454,7 +483,6 @@ export class AppComponent implements OnDestroy {
             },
             {
                 color: targetColor,
-                lineWidth: this.darkThemeEnabled ? 1.7 : 1.5,
             },
             {
                 color: targetColor,
@@ -462,7 +490,7 @@ export class AppComponent implements OnDestroy {
                     lineWidth: isMobile ? 2 : 1.4,
                     lineColor: handleStroke,
                     fillColor: targetColor,
-                    radius: isMobile ? 7 : 4,
+                    radius: isMobile ? 9 : 6,
                     symbol: 'circle',
                     states: {
                         hover: {

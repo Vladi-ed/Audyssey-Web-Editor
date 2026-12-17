@@ -293,7 +293,7 @@ export const seriesOptions: SeriesOptionsType[] = [
         data: [],
         type: 'spline',
         color: '#2553c7',
-        lineWidth: 2,
+        lineWidth: 2.5,
         marker: { enabled: false, states: { hover: { enabled: false } } },
         enableMouseTracking: false,
         dragDrop: { draggableX: false, draggableY: false },
@@ -311,7 +311,7 @@ export const seriesOptions: SeriesOptionsType[] = [
             lineWidth: 1.5,
             lineColor: '#ffffff',
             fillColor: '#2553c7',
-            radius: 4,
+            radius: 6,
             symbol: 'circle'
         },
         dragDrop: {

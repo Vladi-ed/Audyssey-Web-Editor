@@ -238,10 +238,6 @@
 
             <ng-template matExpansionPanelContent>
                 @if (selectedChannel; as curve) {
-                    <p class="panel-note" matTooltip="Saving adds zero-gain endpoints at 20 Hz and 20 kHz, except when a point is within half an octave of that edge.">
-                        Frequency (Hz), gain (dB)
-                    </p>
-
                     @defer (on idle) {
                         <app-target-curve-points
                             (curvePointsChange)="curve.customTargetCurvePoints = $event; updateTargetCurve()"
@@ -292,9 +288,30 @@
         <mat-card-content class="chart-content">
             @defer (on idle) {
                 <highcharts-chart
+                    #chartHost
                     (chartInstance)="chartCallback($event)"
                     [options]="chartOptions"
                 />
+                @if (selectedChannel) {
+                    <div
+                        class="chart-resizer"
+                        role="separator"
+                        tabindex="0"
+                        aria-label="Chart height"
+                        aria-orientation="horizontal"
+                        aria-valuemin="260"
+                        aria-valuemax="2000"
+                        [attr.aria-valuenow]="chartHeight"
+                        title="Drag or use ↑ and ↓ to resize. Double-click to reset."
+                        (pointerdown)="startChartResize($event)"
+                        (pointermove)="resizeChart($event)"
+                        (lostpointercapture)="endChartResize($event)"
+                        (keydown.arrowup)="setChartHeight(chartHeight - 20); $event.preventDefault()"
+                        (keydown.arrowdown)="setChartHeight(chartHeight + 20); $event.preventDefault()"
+                        (keydown.enter)="setChartHeight()"
+                        (dblclick)="setChartHeight()"
+                    ></div>
+                }
             }
 
             @if (!audysseyData.detectedChannels.length && !isLoading) {

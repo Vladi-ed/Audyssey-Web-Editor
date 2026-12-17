@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { CdkFixedSizeVirtualScroll, CdkVirtualForOf, CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { FormsModule } from '@angular/forms';
-import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatError, MatFormField, MatLabel } from '@angular/material/form-field';
 import { PointsConverterPipe } from './points-converter.pipe';
 import { MatInput } from '@angular/material/input';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -20,7 +20,7 @@ import { MatOption, MatRipple } from '@angular/material/core';
 import { MatSelect } from '@angular/material/select';
 import { MatTooltip } from '@angular/material/tooltip';
 import { prepareTargetCurvePointsForSave } from '../helper-functions/target-curve-boundaries';
-import { getPresetPoints, targetCurvePresets } from './target-curve-presets';
+import { getPresetPoints, TargetCurvePreset, targetCurvePresets } from './target-curve-presets';
 
 @Component({
     selector: 'app-target-curve-points',
@@ -29,6 +29,7 @@ import { getPresetPoints, targetCurvePresets } from './target-curve-presets';
     styleUrl: './target-curve-points.component.scss',
     imports: [
         FormsModule,
+        MatError,
         MatFormField,
         PointsConverterPipe,
         MatInput,
@@ -48,7 +49,7 @@ export class TargetCurvePointsComponent {
     curveType = input<1 | 2>();
     isSubwoofer = input(false);
     readonly presets = targetCurvePresets;
-    selectedPreset = this.presets[0];
+    selectedPreset?: TargetCurvePreset;
 
     localPoints: string[] = [];
     showSaveBtn = false;
@@ -63,6 +64,8 @@ export class TargetCurvePointsComponent {
         effect(() => {
             const points = this.curvePoints();
             untracked(() => {
+                // Save publishes localPoints itself. Other arrays come from outside the editor.
+                if (points !== this.localPoints) this.selectedPreset = undefined;
                 this.localPoints = [...points];
                 this.showSaveBtn = false;
                 this.rowErrors.set([]);
@@ -70,12 +73,17 @@ export class TargetCurvePointsComponent {
         });
     }
 
-    loadPreset() {
-        if (this.isSubwoofer() || !this.presets.includes(this.selectedPreset)) return;
-        this.localPoints = getPresetPoints(this.selectedPreset, this.curveType());
+    loadPreset(preset: TargetCurvePreset) {
+        if (this.isSubwoofer() || !this.presets.includes(preset)) return;
+        this.localPoints = getPresetPoints(preset, this.curveType());
         this.rowErrors.set(this.localPoints.map(point => this.validatePoint(point)));
-        this.save();
+        this.markEdited(preset);
         this.scrollViewport?.scrollToIndex(0);
+    }
+
+    private markEdited(preset?: TargetCurvePreset) {
+        this.selectedPreset = preset;
+        this.showSaveBtn = true;
     }
 
     fieldErrorStateMatcher(index: number, field: 'frequency' | 'gain') {
@@ -86,7 +94,7 @@ export class TargetCurvePointsComponent {
         // Keep invalid drafts too, so export cannot silently use an earlier value.
         this.localPoints[index] = '{' + point.Hz + ', ' + (point.vol ?? '') + '}';
         this.setRowError(index, this.validatePoint(this.localPoints[index]));
-        this.showSaveBtn = true;
+        this.markEdited();
     }
 
     addPoint() {
@@ -94,13 +102,11 @@ export class TargetCurvePointsComponent {
         if (lastPoint) {
             this.localPoints = [...this.localPoints, '{20000, 0}']; // need to create a new array for change detection
             this.scrollViewport?.scrollTo({ bottom: -25, behavior: 'smooth' });
-
-            this.showSaveBtn = true;
         } else {
             this.localPoints = ['{, 0}'];
         }
         this.setRowError(this.localPoints.length - 1, this.validatePoint(this.localPoints.at(-1)!));
-        this.showSaveBtn = true;
+        this.markEdited();
     }
 
     removePoint(index: number) {
@@ -110,7 +116,7 @@ export class TargetCurvePointsComponent {
             updated.splice(index, 1);
             return updated;
         });
-        this.showSaveBtn = true;
+        this.markEdited();
     }
 
     save() {
@@ -134,7 +140,7 @@ export class TargetCurvePointsComponent {
                 if (Array.isArray(newPoints) && newPoints.every(point => typeof point === 'string')) {
                     this.localPoints = newPoints;
                     this.rowErrors.set(newPoints.map(point => this.validatePoint(point)));
-                    this.showSaveBtn = true;
+                    this.markEdited();
                     this.snackBar.open('Points pasted.', 'Dismiss', { duration: 2500 });
                 }
             } else {
@@ -148,7 +154,7 @@ export class TargetCurvePointsComponent {
     changeItemString(point: string, index: number) {
         this.localPoints[index] = point;
         this.setRowError(index, this.validatePoint(point));
-        this.showSaveBtn = true;
+        this.markEdited();
     }
 
     private setRowError(index: number, error: ReturnType<TargetCurvePointsComponent['validatePoint']>) {
