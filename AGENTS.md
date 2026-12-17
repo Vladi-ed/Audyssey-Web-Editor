@@ -18,7 +18,7 @@
 # Browser verification
 
 - Check UI changes in the internal browser at `http://localhost:4200` first.
-- Use Chrome MCP only when network request inspection is needed.
+- Use Chrome MCP when the internal browser is unavailable or network request inspection is needed.
 
 # Release notes
 
