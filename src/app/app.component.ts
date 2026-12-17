@@ -523,14 +523,6 @@ export class AppComponent implements OnDestroy {
                 from: selectedChannel.frequencyRangeRolloff,
                 to: chartFrequencyRange.max,
                 color: band.color,
-                label: {
-                    text: 'Disabled',
-                    align: 'right',
-                    textAlign: 'right',
-                    x: -6,
-                    y: 44,
-                    style: band.labelStyle
-                }
             });
         }
 
