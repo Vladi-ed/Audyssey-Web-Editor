@@ -1,6 +1,6 @@
 import type { DetectedChannel } from '../interfaces/detected-channel';
 import { normalizeCorrectionLimit } from './channel-settings';
-import { maxTargetCurvePoints } from './target-curve-boundaries';
+import { maxTargetCurvePoints } from './target-curve-point';
 
 function numericValue(value: unknown): number | undefined {
     if (typeof value !== 'number' && typeof value !== 'string') return undefined;

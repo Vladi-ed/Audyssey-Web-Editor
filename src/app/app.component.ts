@@ -11,6 +11,7 @@ import { decodeCrossover } from './helper-functions/decode-crossover';
 import { exportFile } from './helper-functions/export-file';
 import { calculateTargetCurve, getBaseCurveValue } from './helper-functions/calculate-target-curve';
 import { prepareTargetCurvePointsForSave } from './helper-functions/target-curve-boundaries';
+import { formatTargetCurvePoint, parseTargetCurvePoint } from './helper-functions/target-curve-point';
 import { estimateTargetCutoffs } from './helper-functions/target-curve-cutoff';
 import { MatCard, MatCardContent } from '@angular/material/card';
 import { MatOption, MatRipple } from '@angular/material/core';
@@ -162,7 +163,7 @@ export class AppComponent implements OnDestroy {
         } catch (error) {
             this.whatsNewOpen = false;
             console.warn('Could not load release highlights.', error);
-            this.snackBar.open('Could not load what’s new. Please try again.', 'Dismiss', { duration: 5000 });
+            this.snackBar.open('Could not load what’s new. Please try again.', 'Dismiss');
         }
     }
 
@@ -218,7 +219,7 @@ export class AppComponent implements OnDestroy {
         },
         loadingChanged: () => this.syncLoading(),
         error: (message, cause) => {
-            this.snackBar.open(message, 'Dismiss', { duration: 5000 });
+            this.snackBar.open(message, 'Dismiss');
             if (cause) console.warn(cause);
         },
     });
@@ -312,11 +313,11 @@ export class AppComponent implements OnDestroy {
         if (this.chartResize?.pointerId === event.pointerId) this.chartResize = undefined;
     }
 
-    setChartHeight(height?: number) {
+    setChartHeight(height: number) {
         const host: HTMLElement | undefined = this.chartHost()?.nativeElement;
         if (!host) return;
-        const pixels = height === undefined ? null : Math.max(260, Math.min(2000, Math.round(height)));
-        host.style.setProperty('--chart-height', pixels === null ? null : pixels + 'px');
+        const pixels = Math.max(260, Math.min(2000, Math.round(height)));
+        host.style.setProperty('--chart-height', pixels + 'px');
         this.chartObj?.reflow();
     }
 
@@ -339,9 +340,9 @@ export class AppComponent implements OnDestroy {
                             this.audysseyData.enTargetCurveType, selectedChannel.midrangeCompensation, this.selectedChannelCutoff);
                         const offset = Math.max(-12, Math.min(12, y - baseline));
                         const points = selectedChannel.customTargetCurvePoints.map(point => {
-                            const frequency = Number.parseFloat(point.substring(1));
+                            const { frequency } = parseTargetCurvePoint(point);
                             return Math.abs(frequency - draggedPointX) < 0.01
-                                ? `{${frequency}, ${offset}}` : point;
+                                ? formatTargetCurvePoint(frequency, offset) : point;
                         });
                         const preview = this.getTargetCurveData(prepareTargetCurvePointsForSave(points));
                         chart.series[2].setData(preview.line, false, false);
@@ -368,15 +369,12 @@ export class AppComponent implements OnDestroy {
                         if (newOffset > 12) newOffset = 12;
                         if (newOffset < -12) newOffset = -12;
 
-                        const newCurvePoints: string[] = [];
-                        selectedChannel.customTargetCurvePoints.forEach((point, i) => {
-                            const coordinates = point.replace(/[{}]/g, '').split(',');
-                            const pointFreq = Number.parseFloat(coordinates[0]);
-                            if (Math.abs(pointFreq - draggedPointX) < 0.01) {
-                                // We construct the string as {Freq, Offset}
-                                // Audyssey files expect the user points to be stored as offsets.
-                                newCurvePoints[i] = `{${x}, ${newOffset.toFixed(2)}}`;
-                            } else newCurvePoints[i] = point;
+                        const newCurvePoints = selectedChannel.customTargetCurvePoints.map(point => {
+                            const { frequency } = parseTargetCurvePoint(point);
+                            // We construct the string as {Freq, Offset}
+                            // Audyssey files expect the user points to be stored as offsets.
+                            return Math.abs(frequency - draggedPointX) < 0.01
+                                ? formatTargetCurvePoint(x, newOffset.toFixed(2)) : point;
                         });
 
                         selectedChannel.customTargetCurvePoints = prepareTargetCurvePointsForSave(newCurvePoints);
@@ -627,9 +625,7 @@ export class AppComponent implements OnDestroy {
         };
 
         this.updateSubwooferSeries(selectedChannel);
-        const target = this.getTargetCurveData();
-        this.chartOptions.series![2] = { ...this.chartOptions.series![2], type: 'spline', data: target.line };
-        this.chartOptions.series![3] = { ...this.chartOptions.series![3], type: 'scatter', data: target.handles };
+        this.setTargetSeriesOptions();
         this.chartObj?.update(this.chartOptions, true);
     }
 
@@ -659,12 +655,18 @@ export class AppComponent implements OnDestroy {
     }
 
     updateTargetCurve() {
-        const target = this.getTargetCurveData();
-        this.chartOptions.series![2] = { ...this.chartOptions.series![2], type: 'spline', data: target.line };
-        this.chartOptions.series![3] = { ...this.chartOptions.series![3], type: 'scatter', data: target.handles };
+        const target = this.setTargetSeriesOptions();
         this.chartObj?.series[2].setData(target.line, false, false);
         this.chartObj?.series[3].setData(target.handles, false, false);
         this.chartObj?.redraw(false);
+    }
+
+    // Keep chartOptions in sync, so later full chart updates do not restore an old target curve.
+    private setTargetSeriesOptions() {
+        const target = this.getTargetCurveData();
+        this.chartOptions.series![2] = { ...this.chartOptions.series![2], type: 'spline', data: target.line };
+        this.chartOptions.series![3] = { ...this.chartOptions.series![3], type: 'scatter', data: target.handles };
+        return target;
     }
 
     private getTargetCurveData(customPoints?: string[]): {
@@ -690,7 +692,7 @@ export class AppComponent implements OnDestroy {
     async exportFile() {
         if (this.isLoading || this.isSaving || !this.audysseyData.detectedChannels.length) return;
         if (this.hasInvalidEdits()) {
-            this.snackBar.open('Fix invalid values before exporting.', 'Dismiss', { duration: 5000 });
+            this.snackBar.open('Fix invalid values before exporting.', 'Dismiss');
             return;
         }
         if (!this.confirmLeavingCurveDraft('Export the last applied target curve? Your unapplied edits will stay in the editor.')) return;
@@ -699,7 +701,7 @@ export class AppComponent implements OnDestroy {
             const saved = await exportFile(this.audysseyData, this.audysseyData.title, 'ady');
             if (!saved) return;
         } catch {
-            this.snackBar.open('Could not save the file. Please try again.', 'Dismiss', { duration: 5000 });
+            this.snackBar.open('Could not save the file. Please try again.', 'Dismiss');
             return;
         } finally {
             this.isSaving = false;

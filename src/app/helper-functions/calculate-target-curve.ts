@@ -1,6 +1,7 @@
 import type { PointOptionsObject } from 'highcharts';
 import { getTargetCurveBoundaryPoints, isImplicitBoundaryPoint } from './target-curve-boundaries';
 import { getTargetRolloff } from './target-curve-cutoff';
+import { parseTargetCurvePoint } from './target-curve-point';
 
 // A few rounded anchors are enough for this approximate visual target.
 function getBaseCurvePoints(curveType?: 1|2, midrangeComp?: boolean): number[][] {
@@ -40,8 +41,10 @@ export function getBaseCurveValue(x: number, curveType?: 1|2, midrangeComp?: boo
 export function calculateTargetCurve(curveType?: 1|2, midrangeComp?: boolean, customPoints?: string[], frequencyLimit?: number, cutoff = 0): PointOptionsObject[] {
   const standardCurve = getBaseCurvePoints(curveType, midrangeComp);
   // Stored gains are offsets from the base target, including its low-end rolloff.
-  const userPoints = (customPoints ?? []).map(point =>
-    point.replace(/[{}]/g, '').split(',').map(Number)).sort((a, b) => a[0] - b[0]);
+  const userPoints = (customPoints ?? []).map(point => {
+    const { frequency, gain } = parseTargetCurvePoint(point);
+    return [frequency, gain];
+  }).sort((a, b) => a[0] - b[0]);
   const interpolationPoints = [
     ...userPoints,
     ...getTargetCurveBoundaryPoints(userPoints.map(point => point[0])).map(point => [point.x, point.y]),

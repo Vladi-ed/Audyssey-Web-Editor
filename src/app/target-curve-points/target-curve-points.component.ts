@@ -17,12 +17,16 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatOption, MatRipple } from '@angular/material/core';
 import { MatSelect } from '@angular/material/select';
 import { MatTooltip } from '@angular/material/tooltip';
-import { maxTargetCurvePoints, prepareTargetCurvePointsForSave } from '../helper-functions/target-curve-boundaries';
+import { prepareTargetCurvePointsForSave } from '../helper-functions/target-curve-boundaries';
+import {
+    formatTargetCurvePoint,
+    maxTargetCurvePoints,
+    targetCurvePointPattern
+} from '../helper-functions/target-curve-point';
 import { getPresetPoints, TargetCurvePreset, targetCurvePresets } from './target-curve-presets';
 
 type PointErrors = { frequency?: string; gain?: string };
 
-const pointPattern = /^\{([^,]*),([^}]*)}$/;
 const frequencyPattern = /^(?:([2-9]\d|[1-9]\d{2,3}|1\d{4})(\.\d+)?|20000(\.0+)?)$/;
 
 @Component({
@@ -88,7 +92,7 @@ export class TargetCurvePointsComponent {
 
     changeItem(point: { Hz: string; vol: number | null }, index: number) {
         // Keep invalid drafts too, so export cannot silently use an earlier value.
-        this.localPoints[index] = '{' + point.Hz + ', ' + (point.vol ?? '') + '}';
+        this.localPoints[index] = formatTargetCurvePoint(point.Hz, point.vol ?? '');
         this.setRowError(index, this.validatePoint(this.localPoints[index]));
         this.markEdited();
     }
@@ -97,9 +101,9 @@ export class TargetCurvePointsComponent {
         if (this.localPoints.length >= this.maxPoints) return;
         const lastPoint = this.localPoints.at(-1);
         if (lastPoint) {
-            this.localPoints = [...this.localPoints, '{20000, 0}']; // need to create a new array for change detection
+            this.localPoints = [...this.localPoints, formatTargetCurvePoint(20000, 0)]; // need to create a new array for change detection
         } else {
-            this.localPoints = ['{, 0}'];
+            this.localPoints = [formatTargetCurvePoint('', 0)];
         }
         this.setRowError(this.localPoints.length - 1, this.validatePoint(this.localPoints.at(-1)!));
         this.markEdited();
@@ -160,7 +164,7 @@ export class TargetCurvePointsComponent {
     }
 
     private validatePoint(point: string): PointErrors | undefined {
-        const match = pointPattern.exec(point);
+        const match = targetCurvePointPattern.exec(point);
         if (!match) {
             // Mark both fields, since a malformed point has no reliable frequency or gain.
             const message = 'Use {frequency, gain}, for example {1000, -2.5}.';

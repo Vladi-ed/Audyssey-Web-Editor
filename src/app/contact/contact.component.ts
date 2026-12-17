@@ -93,12 +93,12 @@ export class ContactComponent {
             }
 
             this.dialogRef.close(true);
-            this.snackBar.open('Message sent! Thank you for your feedback.', 'Dismiss', { duration: 5000 });
+            this.snackBar.open('Message sent! Thank you for your feedback.', 'Dismiss');
         } catch (error) {
             console.warn('Could not send contact message.', error);
             this.isSubmitting = false;
             this.cdr.markForCheck();
-            this.snackBar.open('Could not send the message. Please try again.', 'Dismiss', { duration: 5000 });
+            this.snackBar.open('Could not send the message. Please try again.', 'Dismiss');
         }
     }
 }

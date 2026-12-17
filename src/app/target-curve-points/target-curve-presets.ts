@@ -1,7 +1,9 @@
 // Generated from research/AcoustiX/target_curves; do not copy the source files into assets.
-// Regenerate with: node scripts/generate-target-curve-presets.cjs
+// Regenerate with: node research/scripts/generate-target-curve-presets.cjs
 // Maximum sampled shape error: 0.48 dB; 0.1 dB gains; MRC and cutoff remain separate.
 // Whole-Hz frequencies. Descriptions document source shapes and are not displayed in the UI.
+import { formatTargetCurvePoint } from '../helper-functions/target-curve-point';
+
 export interface TargetCurvePreset {
     name: string;
     filename: string;
@@ -161,5 +163,5 @@ export const targetCurvePresets: readonly TargetCurvePreset[] = [
 
 export function getPresetPoints(preset: TargetCurvePreset, curveType?: 1 | 2): string[] {
     const points = curveType === 1 ? preset.points.curve1 : preset.points.curve2;
-    return points.map(([frequency, gain]) => '{' + frequency + ', ' + gain + '}');
+    return points.map(([frequency, gain]) => formatTargetCurvePoint(frequency, gain));
 }
