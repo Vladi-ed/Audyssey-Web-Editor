@@ -106,9 +106,9 @@ export class AppComponent implements OnDestroy {
         this.breakpointObserver.observe('(prefers-reduced-motion: reduce)')
             .pipe(takeUntilDestroyed())
             .subscribe(({ matches }) => {
-                const motion = getChartMotionOptions(matches);
-                Object.assign(this.chartOptions, motion);
-                this.chartObj?.update(motion, true, false, false);
+                if (this.motionManuallySet) return;
+                this.reducedMotion = matches;
+                this.applyChartMotion();
             });
 
         effect(() => {
@@ -199,6 +199,8 @@ export class AppComponent implements OnDestroy {
     private chartLogarithmicScale = true;
     private graphSmoothEnabled = false;
     private averageMeasurementsEnabled = false;
+    private reducedMotion = false;
+    private motionManuallySet = false;
     private selectionToRestore: number[] = [];
     private fileLoader = new AdyFileLoader({
         accepted: (data, filename) => {
@@ -416,16 +418,23 @@ export class AppComponent implements OnDestroy {
         });
 
         this.chartObj = chart;
-        this.configureChartControls();
+        chart.update({ exporting: this.getChartControls() }, false);
         this.applyChartTheme();
         this.syncLoading();
     };
 
-    private configureChartControls() {
+    private applyChartMotion() {
+        const motion = getChartMotionOptions(this.reducedMotion);
+        Object.assign(this.chartOptions, motion);
+        this.chartObj?.update({ ...motion, exporting: this.getChartControls() }, true, false, false);
+    }
+
+    private getChartControls(): Highcharts.ExportingOptions {
         const controls = [
             { key: 'chartLogarithmicScale', label: 'Logarithmic scale' },
             { key: 'graphSmoothEnabled', label: 'Graph smoothing' },
             { key: 'averageMeasurementsEnabled', label: 'All measurements AVG' },
+            { key: 'reducedMotion', label: 'Reduced motion' },
         ] as const;
         const definitions: Record<string, Highcharts.ExportingMenuObject> = {};
 
@@ -434,23 +443,26 @@ export class AppComponent implements OnDestroy {
                 text: `${this[key] ? '✔️ ' : '⬜️ '}${label}`,
                 onclick: () => {
                     this[key] = !this[key];
+                    if (key === 'reducedMotion') {
+                        this.motionManuallySet = true;
+                        this.applyChartMotion();
+                        return;
+                    }
                     this.updateChart();
-                    this.configureChartControls();
+                    this.chartObj?.update({ exporting: this.getChartControls() });
                 },
             };
         }
 
-        this.chartObj?.update({
-            exporting: {
-                menuItemDefinitions: definitions,
-                buttons: {
-                    contextButton: {
-                        menuItems: ['viewFullscreen', 'downloadPNG', 'downloadSVG', 'separator',
-                            ...controls.map(control => control.key)],
-                    },
+        return {
+            menuItemDefinitions: definitions,
+            buttons: {
+                contextButton: {
+                    menuItems: ['viewFullscreen', 'downloadPNG', 'downloadSVG', 'separator',
+                        ...controls.map(control => control.key)],
                 },
             },
-        });
+        };
     }
 
     toggleColorScheme() {

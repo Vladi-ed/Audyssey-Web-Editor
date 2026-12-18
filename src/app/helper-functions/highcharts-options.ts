@@ -50,7 +50,6 @@ export const initOptions: Options = {
                         title: { margin: 6 },
                     },
                     yAxis: {
-                        enabled: false,
                         labels: { enabled: false },
                     },
                 },
