@@ -260,20 +260,44 @@
     >
         @if (selectedChannel) {
             <div class="chart-toolbar">
-                <mat-form-field appearance="outline" class="chart-channel-select">
-                    <mat-select
-                        (selectionChange)="selectChartChannel($event)"
-                        [matTooltip]="correctionCurveTooltip"
-                        [value]="selectedChannel"
-                        aria-label="Correction curve"
+                <div class="chart-channel-nav">
+                    <button
+                        (click)="stepCorrectionChannel(-1)"
+                        [disabled]="!canStepCorrectionChannel(-1)"
+                        aria-label="Previous channel"
+                        class="channel-nav-btn"
+                        matRipple
+                        type="button"
                     >
-                        @for (channel of correctionChannels; track channel.enChannelType) {
-                            <mat-option [value]="channel">
-                                {{ correctionChannelName(channel) }}
-                            </mat-option>
-                        }
-                    </mat-select>
-                </mat-form-field>
+                        <svg aria-hidden="true" viewBox="0 -960 960 960"><path d="M560-240 320-480l240-240 56 56-184 184 184 184-56 56Z"/></svg>
+                    </button>
+
+                    <mat-form-field appearance="outline" class="chart-channel-select">
+                        <mat-select
+                            (selectionChange)="selectChartChannel($event)"
+                            [matTooltip]="correctionCurveTooltip"
+                            [value]="selectedChannel"
+                            aria-label="Correction curve"
+                        >
+                            @for (channel of correctionChannels; track channel.enChannelType) {
+                                <mat-option [value]="channel">
+                                    {{ correctionChannelName(channel) }}
+                                </mat-option>
+                            }
+                        </mat-select>
+                    </mat-form-field>
+
+                    <button
+                        (click)="stepCorrectionChannel(1)"
+                        [disabled]="!canStepCorrectionChannel(1)"
+                        aria-label="Next channel"
+                        class="channel-nav-btn"
+                        matRipple
+                        type="button"
+                    >
+                        <svg aria-hidden="true" viewBox="0 -960 960 960"><path d="M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z"/></svg>
+                    </button>
+                </div>
 
                 <div class="chart-legend" aria-hidden="true">
                     <span class="legend-item"><span class="legend-swatch measured"></span>Measured</span>

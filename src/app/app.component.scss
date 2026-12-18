@@ -206,8 +206,53 @@ main {
     background-color: var(--ady-surface-subtle);
 }
 
-.chart-channel-select {
+.chart-channel-nav {
+    display: flex;
+    align-items: center;
     width: min(300px, 100%);
+}
+
+.channel-nav-btn {
+    display: none;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    color: var(--ady-text-muted);
+    background-color: light-dark(transparent, rgba(3, 12, 27, 0.46));
+    border: 1px solid var(--ady-border);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: color 160ms var(--ady-ease), background-color 160ms var(--ady-ease), border-color 160ms var(--ady-ease);
+}
+
+.channel-nav-btn:hover:not(:disabled) {
+    color: var(--ady-text);
+    background-color: var(--ady-surface-hover);
+    border-color: var(--ady-border-strong);
+}
+
+.channel-nav-btn:focus-visible {
+    outline: 2px solid var(--ady-accent);
+    outline-offset: 2px;
+}
+
+.channel-nav-btn:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+.channel-nav-btn svg {
+    width: 22px;
+    height: 22px;
+    fill: currentColor;
+}
+
+.chart-channel-select {
+    flex: 1;
+    min-width: 0;
     --mat-form-field-outlined-outline-color: var(--ady-border);
     --mat-form-field-container-height: 40px;
     --mat-form-field-container-vertical-padding: 8px;
@@ -471,8 +516,13 @@ highcharts-chart {
         padding: 8px;
     }
 
-    .chart-channel-select {
+    .chart-channel-nav {
         width: 100%;
+        gap: 8px;
+    }
+
+    .channel-nav-btn {
+        display: inline-flex;
     }
 
     .chart-legend {
