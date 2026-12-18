@@ -16,6 +16,16 @@
             </div>
 
             <div class="mobile-utilities">
+                <a
+                    (click)="onDonateClick()"
+                    aria-label="Donate"
+                    class="icon-btn square"
+                    href="https://ko-fi.com/vladi_ed"
+                    rel="noopener noreferrer"
+                    target="_blank"
+                >
+                    <img alt="" [src]="darkThemeEnabled ? 'assets/cup-outline.svg' : 'assets/cup-border.webp'" width="22"/>
+                </a>
                 <button
                     (click)="openContact()"
                     [matTooltipDisabled]="isMobileLayout()"
@@ -66,8 +76,22 @@
                 type="file"
             />
 
+            <a
+                (click)="onDonateClick()"
+                aria-label="Donate"
+                class="icon-btn desktop-only"
+                href="https://ko-fi.com/vladi_ed"
+                matTooltip="Support my work"
+                rel="noopener noreferrer"
+                target="_blank"
+            >
+                <img alt="" [src]="darkThemeEnabled ? 'assets/cup-outline.svg' : 'assets/cup-border.webp'" width="22"/>
+                <span>Donate</span>
+            </a>
+
             <button
                 (click)="openContact()"
+                aria-label="Send feedback"
                 class="icon-btn desktop-only"
                 matTooltip="Send feedback or report a bug"
                 type="button"
@@ -342,25 +366,30 @@
                         aria-hidden="true"
                         class="empty-motif"
                         fill="none"
-                        viewBox="0 0 112 44"
+                        viewBox="0 0 192 48"
                         xmlns="http://www.w3.org/2000/svg"
                     >
                         <path
-                            d="M2 34 C14 34, 18 12, 30 16 C40 19, 44 28, 56 20 C68 12, 74 26, 86 22 C96 19, 102 25, 110 30"
-                            opacity="0.35"
+                            d="M2 8H190 M2 24H190 M2 40H190 M32 2V46 M64 2V46 M96 2V46 M128 2V46 M160 2V46"
+                            opacity="0.14"
                             stroke="currentColor"
-                            stroke-linecap="round"
-                            stroke-width="2"
                         />
                         <path
-                            d="M2 22 C24 22, 42 18, 66 20 C84 21, 96 25, 110 29"
+                            d="M2 42 C20 42 28 6 44 6 S63 39 78 39 S96 10 110 10 S127 35 140 35 S154 17 165 17 S180 37 190 28"
+                            opacity="0.45"
+                            stroke="currentColor"
+                            stroke-linecap="round"
+                            stroke-width="1.7"
+                        />
+                        <path
+                            d="M2 24 C20 24 34 21 52 20 S88 18 108 20 S142 24 158 27 S180 32 190 35"
                             stroke="currentColor"
                             stroke-linecap="round"
                             stroke-width="2.2"
                         />
-                        <circle cx="30" cy="20" fill="currentColor" r="3"/>
-                        <circle cx="66" cy="20" fill="currentColor" r="3"/>
-                        <circle cx="96" cy="25" fill="currentColor" r="3"/>
+                        <circle cx="52" cy="20" fill="currentColor" r="3"/>
+                        <circle cx="108" cy="20" fill="currentColor" r="3"/>
+                        <circle cx="158" cy="27" fill="currentColor" r="3"/>
                     </svg>
                     <h2>Drop an .ady calibration file here</h2>
                     <p>Inspect per-channel frequency response, adjust crossover and distance settings, and shape your target curve locally in the browser.</p>

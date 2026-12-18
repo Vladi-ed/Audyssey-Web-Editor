@@ -1,4 +1,4 @@
-export type HighlightIcon = 'info' | 'settings' | 'history' | 'upload' | 'curve' | 'check';
+export type HighlightIcon = 'info' | 'settings' | 'history' | 'upload' | 'curve' | 'check' | 'resize' | 'channels' | 'theme';
 
 export interface ReleaseHighlights {
     version: string;
@@ -12,12 +12,12 @@ export const releaseHighlights: ReleaseHighlights[] = [
     {
         version: '1.0.0',
         date: '2026-12-18',
-        icons: ['settings', 'curve', 'upload', 'info'],
+        icons: ['curve', 'resize', 'channels', 'theme'],
         highlights: [
-            'Redesigned light and dark themes with unified accents, cleaner header and dialogs, and a resizable chart on desktop and tablet.',
-            'Added speaker target curve presets in Target curve points, plus confirmation before discarding unapplied curve edits and Copy/Paste feedback.',
-            'Added an empty-state drop zone with quick Import and Load example actions and refined tablet and mobile layouts.',
-            'Interactive help buttons in channel settings and feedback form.',
+            'Choose from 16 speaker target curve presets, including Dirac Harman and Dolby Atmos Music.',
+            'Drag the bottom edge of the chart to adjust its height on desktop and tablet.',
+            'On your phone, tap the arrows above the chart to switch channels.',
+            'Explore the redesigned light and dark themes with a cleaner chart and toolbar.',
         ],
     },
     {

@@ -11,6 +11,9 @@ const highlightIcons = {
     history: 'M3 11a9 9 0 1 1 3 8 M3 4v7h7 M12 7v5l3 2',
     upload: 'M12 16V3m-5 5 5-5 5 5M4 15v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5',
     curve: 'M3 4v16h18M5 16c3 0 3-9 7-9s4 6 9 6',
+    resize: 'M4 3h16M4 21h16M12 6v12M9 9l3-3 3 3M9 15l3 3 3-3',
+    channels: 'M7 6l-5 6 5 6M12 9v6M17 6l5 6-5 6',
+    theme: 'M10 3a9 9 0 1 0 11 11A8 8 0 0 1 10 3Z',
     check: 'M8 12l3 3 5-6M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18',
 };
 
