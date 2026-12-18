@@ -14,8 +14,8 @@ ADY Web Editor lets Denon and Marantz AV receiver owners inspect and customize `
 ## Key Features
 
 - **Local Import & Export**: Open `.ady` files via file picker or drag-and-drop and export a modified `.ady` copy with validation for out-of-range values before saving.
-- **Frequency Response Analysis**: Interactive Highcharts graphs with local Web Worker FFT calculations, optional smoothing, first-measurement or all-measurements average view, subwoofer graph overlay, zoom/pan, and PNG/SVG chart export.
-- **Target Curve Editing**: Drag target curve points directly on the chart or edit frequency/gain pairs (`20-20,000 Hz`, `-12` to `+12 dB`) in the point list, including copy/paste and automatic speaker bass rolloff preview.
+- **Frequency Response Analysis**: Interactive Highcharts graphs with local Web Worker FFT calculations, a draggable chart height resizer on desktop and tablet, optional smoothing, first-measurement or all-measurements average view, subwoofer graph overlay, zoom/pan, and PNG/SVG chart export.
+- **Target Curve Editing**: Load speaker target curve presets (names derived from `AcoustiX`), drag target curve points directly on the chart, or edit frequency/gain pairs (`20-20,000 Hz`, `-12` to `+12 dB`) in the point list, including copy/paste and automatic speaker bass rolloff preview.
 - **Channel & Receiver Settings**:
   - High-frequency rolloff curve (`HF Rolloff 1`, `HF Rolloff 2`)
   - Per-channel correction frequency limit (`20-20,000 Hz`)
@@ -33,7 +33,7 @@ ADY Web Editor lets Denon and Marantz AV receiver owners inspect and customize `
 
 ## Privacy & Limitations
 
-- Calibration files are read and processed locally in the browser; automatic import statistics are disabled.
+- Calibration files are read and processed locally in the browser.
 - Only UI preferences (theme, last acknowledged release version, and export counter) are stored in browser local storage.
 - The displayed target curve is an approximation for editing and visualization and does not reproduce Audyssey's native DSP or generate receiver filters.
 - ADY Web Editor is an independent project and is not affiliated with or endorsed by Audyssey Laboratories, Denon, or Marantz.

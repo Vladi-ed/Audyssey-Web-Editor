@@ -15,7 +15,7 @@ interface ClientInfo {
     browser: string;
 }
 
-type ContactType = 'question' | 'feature' | 'bug';
+type ContactType = 'question' | 'feature' | 'bug' | 'feedback';
 
 interface ContactStats {
     model?: string;
@@ -36,6 +36,7 @@ const typeLabels: Record<ContactType, string> = {
     question: '❓ <b>Question</b>',
     feature: '💡 <b>Feature request</b>',
     bug: '🐛 <b>Bug report</b>',
+    feedback: '💬 <b>Feedback</b>',
 };
 
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }): Promise<Response> => {
@@ -58,7 +59,9 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }): Promi
             return new Response("Error: Message is required", { status: 400 });
         }
 
-        const type: ContactType = data.type === "feature" || data.type === "bug" ? data.type : "question";
+        const type: ContactType = data.type === "question" || data.type === "feature" || data.type === "bug"
+            ? data.type
+            : "feedback";
         const contact = typeof data.contact === "string" ? data.contact.trim() : "";
         const stats = data.stats && typeof data.stats === "object" && !Array.isArray(data.stats)
             ? data.stats

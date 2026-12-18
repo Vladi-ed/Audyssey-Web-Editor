@@ -283,6 +283,20 @@ export class AppComponent implements OnDestroy {
             ? 'Shared subwoofer curve unavailable: the primary subwoofer entry is missing. Output settings remain editable.' : '';
     }
 
+    canStepCorrectionChannel(offset: -1 | 1): boolean {
+        if (this.isLoading || !this.selectedChannel) return false;
+        const channels = this.correctionChannels;
+        const nextIndex = channels.indexOf(this.selectedChannel) + offset;
+        return nextIndex >= 0 && nextIndex < channels.length;
+    }
+
+    stepCorrectionChannel(offset: -1 | 1) {
+        if (!this.selectedChannel) return;
+        const channels = this.correctionChannels;
+        const nextChannel = channels[channels.indexOf(this.selectedChannel) + offset];
+        if (nextChannel) this.selectCorrectionChannel(nextChannel);
+    }
+
     selectCorrectionChannel(channel: DetectedChannel): boolean {
         if (this.isLoading) return false;
         if (this.selectedChannel === channel) return true;
@@ -523,14 +537,6 @@ export class AppComponent implements OnDestroy {
                 from: selectedChannel.frequencyRangeRolloff,
                 to: chartFrequencyRange.max,
                 color: band.color,
-                label: {
-                    text: 'Disabled',
-                    align: 'right',
-                    textAlign: 'right',
-                    x: -6,
-                    y: 44,
-                    style: band.labelStyle
-                }
             });
         }
 

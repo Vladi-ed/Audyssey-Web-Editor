@@ -1,13 +1,15 @@
 # Changelog
 
-## 1.0.0 — 2026-12-16
+## 1.0.0 — 2026-12-18
 
-- Redesign the light and dark UI with unified design tokens, snackbar and dialog styling, cyan dark-theme accents for checkboxes and radio buttons, an updated chart toolbar and legend, outlined header utility icons (Telegram feedback and theme toggle), and a wider workspace container. (`ec20119`, `5079a44`, `a47ec60`, `1b010eb`, `af9df26`, `b542de5`, `e11cbae`, `ac3be22`)
+- Redesign the light and dark UI with unified design tokens, snackbar and dialog styling, cyan dark-theme accents for checkboxes and radio buttons, an updated chart toolbar and legend, outlined header utility icons (Telegram feedback and theme toggle), simplified chart theming and tooltip styling, and a wider `2000px` workspace container. (`ec20119`, `5079a44`, `a47ec60`, `1b010eb`, `af9df26`, `b542de5`, `e11cbae`, `ac3be22`, `c0a5c4b`)
+- Add speaker target curve presets (names derived from `AcoustiX`) in **Target curve points** to quickly load common curves for speaker channels, and simplify the point editor and shared point helpers. (`711999b`, `0d7fc3b`, `5139010`, `f915a4d`, `87a2531`)
+- Add a draggable chart height resizer on desktop and tablet screens (hidden on phones), and auto-hide snackbar notifications. (`5139010`, `ae0f001`, `87a2531`, `99cc715`)
 - Add an empty-state drop zone with quick **Import .ady file** and **Load example** actions, plus empty-state notes across sidebar panels. (`ec20119`, `2360b55`, `b4ab22f`)
 - Improve responsive tablet and mobile layouts: keep Y-axis dB labels visible on tablet/compact charts, hide the chart legend on phones, enlarge mobile draggable target-curve handles, fix Highcharts context menu overflow, keep `Disabled` and `Reset zoom` labels clear of each other, stack the What’s new dialog cleanly on mobile with an **OK** button, fix unwanted desktop/mobile spacing, and disable sticky mobile header tooltips. (`2360b55`, `a47ec60`, `a40838c`, `b7af08b`, `e11cbae`, `ac3be22`, `4cb284e`, `625d29a`, `301b466`)
-- Replace static Channel info help icons with accessible interactive info buttons (including Midrange Compensation and Send ADY stats), align the **Send feedback** dialog heading, polish the export support popup, and add Copy/Paste confirmation snackbars for target curve points. (`ac3be22`, `301b466`, `c6d3fa5`)
+- Replace static Channel info help icons with accessible interactive info buttons (including Midrange Compensation), align the **Send feedback** dialog heading, polish the export support popup, and add Copy/Paste confirmation snackbars for target curve points. (`ac3be22`, `301b466`, `c6d3fa5`, `5c2dbe2`, `99cc715`)
 - Confirm before discarding unapplied target curve edits when switching channels, opening another file or the example, or exporting. (`6dc3c87`)
-- Disable automatic import statistics by default (`importStatsEnabled = false`), show the feedback form message counter only when exceeding 3,800 characters, opt out of Safari Adaptive Dark Mode when the light theme is active, update `@angular/material` / `@angular/cdk` to `22.3.4` to fix collapsed expansion panels in Safari 27.3, and add `llms.txt` and a compact `<noscript>` summary for crawlers. (`6dc3c87`, `ca36c13`, `4cb284e`, `7c0c493`, `f7eb493`)
+- Show the feedback form message counter only when exceeding 3,800 characters, opt out of Safari Adaptive Dark Mode when the light theme is active, update `@angular/material` / `@angular/cdk` to `22.3.4` to fix collapsed expansion panels in Safari 27.3, and add `llms.txt` and a compact `<noscript>` summary for crawlers. (`ca36c13`, `4cb284e`, `7c0c493`, `f7eb493`)
 
 ## 0.9.7 — 2026-11-12
 
@@ -17,7 +19,6 @@
 - Improve mobile and tablet layouts with a compact header, chart-first mobile layout, collapsed Basic info panel, and an Export button hidden until a file is loaded on mobile. (`11e56a2`, `625c8c2`)
 - Redesign the automatic What’s new announcement with icons and a Continue button, while keeping release history accessible through the version button. (`625c8c2`)
 - Improve search and link previews with SEO metadata, structured data, a sitemap, robots.txt, optimized font loading, and a descriptive footer shown on mobile. (`ceb5006`, `ba8846c`, `1c00725`)
-- Include screen dimensions in usage statistics. (`ae5a191`)
 - Hide the Donate link in the header and restore the default Highcharts attribution. (`acc8e15`, `0814b16`)
 - Refresh locked dependency versions.
 
@@ -81,7 +82,6 @@
 
 - Keep subwoofer overlay state in sync with the graph (`4f270ea`)
 - added new channel names (`2c88144`)
-- enhance request classification and analytics logging (`053113b`)
 - added new channel names (`98443a0`)
 
 ## 0.9.0 (temporary version) — 2026-10-01
@@ -91,10 +91,7 @@
 
 ## 0.8.1 — 2026-08-13
 
-- remove unused stats API endpoints (`062e647`)
 - Import channel name mapping and format arrays with newlines (`ce3cde3`)
-- Remove KV storage, keep only Telegram notifications (`a920efb`)
-- Integrate Telegram notifications with stats API (`51a7e47`)
 - simplify channel selector component by removing unused imports and methods (`2b6d038`)
 
 ## 0.8.0 — 2026-08-11
@@ -108,7 +105,6 @@
 
 - updated tooltips (`c352595`)
 - fixed api to handle pagination (`0924540`)
-- added api to get stats (`0fbc370`)
 - update to Highcharts v13, adjust options for compatibility and theme alignment (`61d7b64`)
 - convert to zoneless change detection (`8a112cb`)
 
@@ -122,13 +118,12 @@
 
 - npm update, fixed 20 vulnerabilities (1 low, 7 moderate, 12 high) (`1a3fa66`)
 - remove unused @angular/animations (`be99379`)
-- Update stats API (`e535eb4`)
 - added `SW3` channel mapping (`1374a35`)
 - Fixed Channel Selection behavior by changing the chart update logic (`cad0ea4`)
 
 ## 0.6.3 — 2026-02-04
 
-- Update dependencies, add stats API, improve file parsing (`019b482`)
+- Update dependencies, improve file parsing (`019b482`)
 
 ## 0.6.2 — 2026-01-29
 
