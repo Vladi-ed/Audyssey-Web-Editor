@@ -13,10 +13,16 @@ div {
 
 .points-list {
     display: block;
-    max-height: 45vh;
+    max-height: 50vh;
     overflow-y: auto;
-    padding-top: 12px;
-    margin-bottom: 12px;
+    padding-top: 8px;
+}
+
+@media (width < 600px) {
+    .points-list {
+        max-height: unset;
+        overflow-y: hidden;
+    }
 }
 
 .container {
@@ -31,6 +37,8 @@ div {
 }
 
 .point-row {
+    height: 70px;
+    align-items: flex-start;
     animation: show-row 180ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
     opacity: 0.7;
     font-variant-numeric: tabular-nums;
@@ -50,7 +58,7 @@ div {
 }
 
 .row-remove {
-    animation: hide-row 160ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation: hide-row 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .remove-btn {
@@ -67,7 +75,7 @@ div {
     border: none;
     flex-shrink: 0;
     width: 24px;
-    transition: color 160ms var(--ady-ease), background-color 160ms var(--ady-ease);
+    transition: color 260ms var(--ady-ease), background-color 260ms var(--ady-ease);
 
     svg {
         width: 20px;

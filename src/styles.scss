@@ -41,6 +41,7 @@ $dark-theme: mat.m2-define-dark-theme((
 @include mat.checkbox-theme($light-theme);
 @include mat.expansion-theme($light-theme);
 @include mat.form-field-theme($light-theme);
+@include mat.form-field-density(-2);
 @include mat.input-theme($light-theme);
 @include mat.radio-theme($light-theme);
 @include mat.select-theme($light-theme);

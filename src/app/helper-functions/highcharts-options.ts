@@ -5,7 +5,7 @@ const chartFont = 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
 
 export const chartFrequencyRange = { min: 11, max: 24000 };
 const targetMarkerLineWidth = { desktop: 1.4, mobile: 2 };
-const targetMarkerRadius = { desktop: 6, mobile: 9 };
+const targetMarkerRadius = { desktop: 6, mobile: 7 };
 
 export function getChartMotionOptions(reducedMotion: boolean): Options {
     return {
@@ -25,7 +25,8 @@ export const initOptions: Options = {
                 condition: { maxWidth: 640 },
                 chartOptions: {
                     chart: {
-                        spacingLeft: 4,
+                        spacingTop: 8,
+                        spacingLeft: 0,
                         spacingRight: 8,
                     },
                     yAxis: {
