@@ -21,7 +21,7 @@ ADY Web Editor lets Denon and Marantz AV receiver owners inspect and customize `
   - Per-channel correction frequency limit (`20-20,000 Hz`)
   - Midrange Compensation (MRC) toggle per channel
   - Dynamic EQ, Dynamic Volume, and Audyssey LFC (on supported receivers)
-  - Speaker distance override (meters, with measured distance tooltip in inches), level override (dB), custom crossover, speaker size (`Small` / `Large` / `Auto`), shared and directional subwoofer outputs, and reversed polarity flag
+  - Speaker distance override (meters, with feet conversion), level override (dB), custom crossover, speaker size (`Small` / `Large` / `Auto`), shared and directional subwoofer outputs, and reversed polarity flag
 
 ## Typical Workflow
 

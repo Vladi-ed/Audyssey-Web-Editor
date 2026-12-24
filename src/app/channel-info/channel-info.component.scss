@@ -22,6 +22,11 @@ mat-form-field {
     gap: 4px;
 }
 
+.setting-row:not(.checkbox-row) > .info-btn {
+    align-self: start;
+    margin-top: 12px;
+}
+
 .checkbox-row + .checkbox-row {
     margin-top: -12px;
 }
@@ -31,5 +36,13 @@ mat-form-field {
     color: light-dark(#525b6d, #b8c4d4);
     font-size: 12px;
     letter-spacing: var(--mat-form-field-outlined-label-text-tracking, var(--mat-sys-body-large-tracking));
+    font-variant-numeric: tabular-nums;
+}
+
+.channel-meta-value {
+    white-space: nowrap;
+}
+
+mat-hint {
     font-variant-numeric: tabular-nums;
 }

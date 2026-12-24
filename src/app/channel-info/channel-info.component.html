@@ -47,12 +47,10 @@
 }
 
 @if (channel.channelReport.distance > 0) {
-    <p class="channel-meta setting-row">
-        <span>
-            Measured distance:
-            <span [matTooltip]="(channel.channelReport.distance * 39.37 | number: '1.2-2') + ' inches'">
-                {{ channel.channelReport.distance | number: '1.2-3' }}&nbsp;m
-            </span>
+    <p class="channel-meta">
+        Measured distance:
+        <span class="channel-meta-value">
+            {{ channel.channelReport.distance | number: '1.2-2' }}&nbsp;m / {{ channel.channelReport.distance / metersPerFoot | number: '1.2-2' }}&nbsp;ft
         </span>
     </p>
 }
@@ -68,6 +66,10 @@
             step="0.01"
             type="number"
         >
+        @let distanceFeet = distanceOverrideFeet();
+        @if (distanceFeet !== null) {
+            <mat-hint>{{ distanceFeet | number: '1.2-2' }}&nbsp;ft</mat-hint>
+        }
         @for (error of settingsForm.customDistance().errors(); track error.kind) {
             <mat-error>{{ error.message ?? 'Enter a finite distance, or leave empty for Auto.' }}</mat-error>
         }

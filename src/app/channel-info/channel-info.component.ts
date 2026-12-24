@@ -3,7 +3,7 @@ import { Component, computed, effect, input, linkedSignal, output, untracked } f
 import { disabled, form, FormField, max, min, required, validate } from '@angular/forms/signals';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { MatOption } from '@angular/material/core';
-import { MatError, MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatError, MatFormField, MatHint, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { MatRadioButton, MatRadioGroup } from '@angular/material/radio';
 import { MatSelect } from '@angular/material/select';
@@ -16,7 +16,7 @@ import { getReceiverCrossoverOptions } from '../helper-functions/receiver-crosso
 import { decodeCrossover } from '../helper-functions/decode-crossover';
 
 @Component({
-    imports: [DecimalPipe, FormField, MatCheckbox, MatOption, MatError, MatFormField, MatLabel, MatInput, MatRadioButton, MatRadioGroup, MatSelect, MatTooltip],
+    imports: [DecimalPipe, FormField, MatCheckbox, MatOption, MatError, MatFormField, MatHint, MatLabel, MatInput, MatRadioButton, MatRadioGroup, MatSelect, MatTooltip],
     selector: 'app-channel-info',
     styleUrl: './channel-info.component.scss',
     templateUrl: './channel-info.component.html',
@@ -69,6 +69,15 @@ export class ChannelInfoComponent {
                 && (field.dirty() || field.errors().some(error => error.kind === 'parse'));
         } };
     }
+
+    readonly metersPerFoot = 0.3048;
+    distanceOverrideFeet = computed(() => {
+        const field = this.settingsForm.customDistance();
+        const value = field.value();
+        return !field.invalid() && value !== null && Number.isFinite(value)
+            ? value / this.metersPerFoot
+            : null;
+    });
 
     isSubwoofer = isSubwoofer;
     crossoverOptions = computed(() =>
