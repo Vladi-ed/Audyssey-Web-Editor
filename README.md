@@ -63,7 +63,6 @@ src/
 │   └── app.component.*            # Main application component
 └── assets/
     ├── example-2-subs.ady         # Built-in sample calibration
-    ├── favicon-options/          # Alternative favicon assets
     └── ...                       # Images, icons, and link previews
 functions/                        # Cloudflare Pages API handlers
 research/                         # Local research and release-planning material
