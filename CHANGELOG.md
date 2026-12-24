@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1 — 2026-12-25
+
+- Display measured channel distances in both meters and feet (rounded to hundredths), add a live feet conversion hint under **Distance override (m)**, and remove the redundant inches tooltip. (`96ac6bf`)
+- Remove unused preview images and draft assets from `src/assets/`. (`1d2b6a7`)
+
 ## 1.0.0 — 2026-12-18
 
 - Redesign the light and dark UI with unified design tokens, snackbar and dialog styling, cyan dark-theme accents for checkboxes and radio buttons, an updated chart toolbar and legend, outlined header utility icons (Telegram feedback and theme toggle), simplified chart theming and tooltip styling, and a wider `2000px` workspace container. (`ec20119`, `5079a44`, `a47ec60`, `1b010eb`, `af9df26`, `b542de5`, `e11cbae`, `ac3be22`, `c0a5c4b`)

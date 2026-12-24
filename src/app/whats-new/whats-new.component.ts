@@ -39,5 +39,5 @@ export class WhatsNewComponent {
             text,
             iconPath: highlightIcons[release.icons?.[index] ?? 'check'],
         })),
-    ).slice(0, 4);
+    ).slice(0, 5);
 }

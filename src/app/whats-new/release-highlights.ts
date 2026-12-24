@@ -10,6 +10,14 @@ export interface ReleaseHighlights {
 // Newest first. Dates match the version commits recorded in CHANGELOG.md.
 export const releaseHighlights: ReleaseHighlights[] = [
     {
+        version: '1.0.1',
+        date: '2026-12-25',
+        icons: ['settings'],
+        highlights: [
+            'Channel distances now show feet alongside meters, including a live feet conversion under Distance override.',
+        ],
+    },
+    {
         version: '1.0.0',
         date: '2026-12-18',
         icons: ['curve', 'resize', 'channels', 'theme'],
